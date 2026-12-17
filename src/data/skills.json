@@ -1,0 +1,6 @@
+[
+  {"name": "Backend", "items": ["Java 8", "Spring Boot"]},
+  {"name": "Frontend", "items": ["Angular", "React", "Astro", "TypeScript", "JavaScript", "HTML5", "CSS3"]},
+  {"name": "Datos", "items": ["SQL", "PostgreSQL", "MongoDB", "MySQL"]},
+  {"name": "Herramientas", "items": ["Git", "Figma", "Docker", "Azure", "GitHub Actions"]}
+]
