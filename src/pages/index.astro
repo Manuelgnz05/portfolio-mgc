@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Menu from '../components/Menu.astro';
+import Descripcion from '../components/Descripcion.astro';
+import Skills from '../components/Skills.astro';
+import Educacion from '../components/Educacion.astro';
+import Idiomas from '../components/Idiomas.astro';
+import Experiencia from '../components/Experiencia.astro';
+import Proyectos from '../components/Proyectos.astro';
+import Certificaciones from '../components/Certificaciones.astro';
+import Contacto from '../components/Contacto.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout>
+  <Menu />
+  <main>
+    <Descripcion />
+    <Proyectos />
+    <Experiencia />
+    <Skills />
+    <div class="formacion wrap">
+      <Educacion />
+      <Idiomas />
+    </div>
+    <Certificaciones />
+    <Contacto />
+  </main>
+  <Footer />
+</Layout>
