@@ -1,0 +1,17 @@
+---
+const email = 'manuelgonzalezcaballero05@gmail.com';
+---
+<section class="block" id="contacto">
+  <div class="wrap">
+    <p class="label">06 / Contacto</p>
+    <h2>¿Hablamos?</h2>
+    <a href={'mailto:' + email}>{email} ↗</a>
+    <p>Sevilla, España · Permiso B y vehículo propio</p>
+  </div>
+</section>
+<style>
+  section { background: var(--tint) }
+  h2 { font-size: clamp(3.2rem,8vw,6rem); margin-bottom: 1.2rem }
+  a { font-size: clamp(1rem,3vw,1.8rem); overflow-wrap: anywhere }
+  a + p { margin-top: 1.5rem }
+</style>

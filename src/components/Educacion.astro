@@ -1,0 +1,9 @@
+---
+import studies from '../data/educacion.json';
+import Estudio from './Estudio.astro';
+---
+<section class="block" id="educacion">
+  <p class="label">04 / Estudios</p>
+  <h2>Formación</h2>
+  {studies.map(study => <Estudio {...study} />)}
+</section>

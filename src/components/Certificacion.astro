@@ -1,0 +1,8 @@
+---
+interface Props { certificate: { title: string; issuer: string; year: string; credentialUrl: string } }
+const { certificate } = Astro.props;
+---
+<article class="row">
+  <span class="date">{certificate.year}</span>
+  <h3><a href={certificate.credentialUrl}>{certificate.title} · {certificate.issuer} ↗</a></h3>
+</article>

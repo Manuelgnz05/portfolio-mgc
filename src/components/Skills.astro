@@ -1,0 +1,10 @@
+---
+import skills from '../data/skills.json';
+import Skill from './Skill.astro';
+---
+<section class="wrap" id="skills">
+  <p class="label">03 / Desarrollo web</p>
+  <h2>Tecnologías</h2>
+  {skills.map(skill => <Skill {...skill} />)}
+</section>
+<style>section { padding-bottom: 4rem }</style>

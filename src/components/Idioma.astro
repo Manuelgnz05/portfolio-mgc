@@ -1,0 +1,8 @@
+---
+const { language, level } = Astro.props;
+---
+<div><dt>{language}</dt><dd>{level}</dd></div>
+<style>
+  div { display: flex; justify-content: space-between; padding-block: 1rem; border-bottom: 1px solid var(--rule) }
+  dd { color: var(--olive) }
+</style>

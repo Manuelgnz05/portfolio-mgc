@@ -1,0 +1,49 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+const links = [['proyectos','Proyectos'], ['experiencia','Experiencia'], ['skills','Tecnologías'], ['educacion','Formación'], ['contacto','Contacto']];
+---
+<header>
+  <div class="wrap bar">
+    <a href="#inicio" aria-label="MGC · Inicio"><img src="logo_portfolio_sinfondo.png" alt="MGC" /></a>
+    <nav id="nav" aria-label="Principal">
+      {links.map(([id, name]) => <a href={'#'+id}>{name}</a>)}
+    </nav>
+    <ThemeToggle />
+    <button id="open" aria-expanded="false" aria-controls="nav">Menú</button>
+  </div>
+</header>
+<script>
+  const open = document.querySelector<HTMLButtonElement>('#open')!;
+  const nav = document.querySelector('#nav')!;
+  function menu(show: boolean) {
+    open.setAttribute('aria-expanded', String(show));
+    nav.classList.toggle('visible', show);
+  }
+  open.onclick = () => menu(!nav.classList.contains('visible'));
+  nav.addEventListener('click', () => menu(false));
+  document.addEventListener('click', e => {
+    if (e.target !== open) menu(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('visible')) {
+      menu(false);
+      open.focus();
+    }
+  });
+</script>
+<style>
+  header { position: sticky; top: 0; background: var(--paper); z-index: 3; border-bottom: 1px solid var(--rule) }
+  .bar, nav { display: flex; align-items: center; gap: clamp(1rem,3vw,2.4rem) }
+  .bar { height: 78px }
+  img { display: block; width: 90px; margin-left: -13px }
+  :global([data-theme=dark]) img { filter: invert(1) }
+  nav { margin-left: auto; font-size: .95rem; font-weight: 500 }
+  #open { display: none; font: inherit; background: none; color: inherit; border: 0; cursor: pointer }
+  @media(max-width: 820px) {
+    .bar { height: 66px }
+    .bar > a { margin-right: auto }
+    #open { display: block }
+    nav { display: none; position: absolute; inset: 100% 0 auto; background: var(--paper); padding: 1.5rem; border-bottom: 1px solid var(--rule) }
+    nav.visible { display: flex; flex-direction: column }
+  }
+</style>

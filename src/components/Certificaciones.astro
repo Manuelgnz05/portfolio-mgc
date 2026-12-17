@@ -1,0 +1,10 @@
+---
+import certificates from '../data/certificaciones.json';
+import Certificacion from './Certificacion.astro';
+---
+{certificates.length > 0 && (
+  <section id="certificaciones" class="wrap block">
+    <h2>Certificaciones</h2>
+    {certificates.map(certificate => <Certificacion certificate={certificate} />)}
+  </section>
+)}

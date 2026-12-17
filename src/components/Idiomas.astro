@@ -1,0 +1,9 @@
+---
+import languages from '../data/idiomas.json';
+import Idioma from './Idioma.astro';
+---
+<section class="block" id="idiomas">
+  <p class="label">05 / Comunicación</p>
+  <h2>Idiomas</h2>
+  <dl>{languages.map(language => <Idioma {...language} />)}</dl>
+</section>
