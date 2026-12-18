@@ -14,7 +14,7 @@ const links = [
     <nav id="nav" aria-label={en?'Main':'Principal'}>
       {links.map(([id, es, english]) => <a href={'#'+id}><Pair es={es} en={english} /></a>)}
     </nav>
-    <a class="lang" lang={en?'es':'en'} hreflang={en?'es':'en'} href={base+(en?'/':'/en/')} aria-label={en?'Ver en español':'View in English'}>{en?'ES':'EN'}</a>
+    <a class="lang" lang={en?'es':'en'} hreflang={en?'es':'en'} href={base+(en?'/':'/en/')} aria-label={en?'ES · Ver en español':'EN · View in English'}>{en?'ES':'EN'}</a>
     <ThemeToggle />
     <button id="open" aria-expanded="false" aria-controls="nav">{en?'Menu':'Menú'}</button>
   </div>

@@ -11,9 +11,10 @@ const palcole = project.title === 'PalCole';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const t = (es:string, english:string) => en? english : es;
 const lang = en?'en':'es';
+const previews = import.meta.env.DEV ? 'https://manuelgnz05.github.io/portfolio-mgc' : base;
 const slides = palcole
-  ? [[base+'/palcole.webp', t('Portada de PalCole','PalCole homepage')],[base+'/demo-'+lang+'.png',t('Demo de reserva','Reservation demo')]]
-  : [[base+'/portfolio-'+lang+'.png',t('Portada de MGC','MGC homepage')],[base+'/mobile-'+lang+'.png',t('Vista móvil','Mobile layout')]];
+  ? [[base+'/palcole.webp', t('Portada de PalCole','PalCole homepage')],[previews+'/demo-'+lang+'.png',t('Demo de reserva','Reservation demo')]]
+  : [[previews+'/portfolio-'+lang+'.png',t('Portada de MGC','MGC homepage')],[previews+'/mobile-'+lang+'.png',t('Vista móvil','Mobile layout')]];
 const labels: Record<string,string> = {'Código fuente':'Source code','Panel de administración':'Admin panel','Web':'Storefront'};
 const nodes = palcole ? [
   ['Astro + React','Astro presenta el mercado y React permite administrar la plataforma.','Astro renders the marketplace and React provides the admin panel.'],
