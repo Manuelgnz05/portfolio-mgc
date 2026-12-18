@@ -11,7 +11,7 @@
   },
   {
     "title": "Portfolio MGC",
-    "description": "Diseñé y publiqué esta web en GitHub Pages. Combina componentes de Astro, temas claro y oscuro y una lista de proyectos que se actualiza desde GitHub.",
+    "description": "Diseñé y publiqué esta web en GitHub Pages. Combina componentes de Astro, temas claro y oscuro y pruebas automáticas en el navegador.",
     "technologies": ["Astro", "TypeScript", "CSS"],
     "links": [{"label": "Código fuente", "url": "https://github.com/Manuelgnz05/portfolio-mgc"}]
   }
