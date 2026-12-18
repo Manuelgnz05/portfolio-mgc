@@ -2,10 +2,15 @@
 import jobs from '../data/experiencia.json';
 import Trabajo from './Trabajo.astro';
 const en = /\/en\/?$/.test(Astro.url.pathname);
-const rows = en ? [{company:'NTT DATA',date:'2026',description:'I develop business logic in Java 8 and interactive components in Angular. I design and optimise PostgreSQL databases using advanced SQL, constraints, DDL and DML. I also work with MongoDB and use generative AI during development.'}, {date:'2025 – 2026', company: 'Private programming tutor', description: 'I taught one-to-one programming lessons, helping students reason through problems and explain how their solutions worked.'}] : jobs;
+const translations = [
+  ['NTT DATA','I build business logic in Java 8 and interactive components in Angular. I design and optimise PostgreSQL databases with advanced SQL, constraints, DDL and DML. I also work with MongoDB and generative AI tools.'],
+  ['Private programming tutor','I taught programming one-to-one. I helped students break exercises into steps and explain why their solutions worked.']
+];
 ---
 <section class="wrap block" id="experiencia">
   <p class="label">02 / {en?'Career':'Trayectoria'}</p>
   <h2>{en?'Experience':'Experiencia'}</h2>
-  {rows.map(job => <Trabajo {...job} />)}
+  <div class="timeline">{jobs.map((job,i) =>
+    <Trabajo {...job} english={translations[i]} featured={i===0} />
+  )}</div>
 </section>

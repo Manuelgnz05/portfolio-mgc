@@ -1,12 +1,15 @@
 ---
-const { date, title, center } = Astro.props;
+import Pair from './Pair.astro';
+const { date, title, center, english } = Astro.props;
 ---
 <article class="study">
-  <span class="date">{date}</span>
-  <h3>{title}</h3>
-  {center && <p>{center}</p>}
+  <span class="date"><Pair es={date} en={english.date} /></span>
+  <h3><Pair es={title} en={english.title} /></h3>
+  {center && <p><Pair es={center} en={english.center} /></p>}
 </article>
 <style>
+  article { border-left: 2px solid var(--rule); padding-left: 1.2rem; position: relative }
+  article:before { content:""; position:absolute; left:-6px; top:.4rem; width:10px; height:10px; background:var(--olive); border-radius:50% }
   h3 { margin-top: .5rem }
   article + article { margin-top: 2rem }
 </style>

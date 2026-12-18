@@ -1,0 +1,13 @@
+---
+interface Props { es: string; en: string }
+const {es,en} = Astro.props;
+const english = /\/en\/?$/.test(Astro.url.pathname);
+---
+<span class="pair"><span>{english?en:es}</span><span aria-hidden="true" data-size={english?es:en}></span></span>
+<style>
+  /* Both translations occupy one grid cell. Only the active one is read or copied. */
+  .pair { display: inline-grid; max-width: 100%; vertical-align: middle }
+  .pair > span { grid-area: 1 / 1; align-self: center }
+  [data-size] { visibility: hidden; pointer-events: none; user-select: none }
+  [data-size]::before { content: attr(data-size) }
+</style>

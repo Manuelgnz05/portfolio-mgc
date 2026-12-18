@@ -1,0 +1,31 @@
+---
+const { nodes } = Astro.props as {nodes:string[][]};
+const en = /\/en\/?$/.test(Astro.url.pathname);
+---
+<div class="architecture">
+  <div class="flow" role="group" aria-label={en?'Explore the architecture':'Explorar la arquitectura'}>
+    {nodes.map(([title],i)=><button type="button" aria-pressed={i===0}>{title}</button>)}
+  </div>
+  <div aria-live="polite">
+    {nodes.map(([,es,english],i)=><p hidden={i!==0}>{en?english:es}</p>)}
+  </div>
+</div>
+<script>
+  document.querySelectorAll('.architecture').forEach(diagram => {
+    const buttons = diagram.querySelectorAll('button');
+    const notes = diagram.querySelectorAll('p');
+    buttons.forEach((button,index) => button.onclick = () => {
+      buttons.forEach((item,i) => item.setAttribute('aria-pressed',String(i===index)));
+      notes.forEach((item,i) => item.hidden = index !== i);
+    });
+  });
+</script>
+<style>
+  .architecture { margin-block:1.2rem }
+  .flow { display:flex; gap:1rem; margin-bottom:.8rem }
+  button { flex:1; position:relative; border:1px solid #83947b; border-radius:.5rem; background:transparent; color:white; padding:.65rem .25rem; font: .85rem var(--mono); cursor:pointer }
+  button + button:before { content:'→'; color:var(--sage); position:absolute; left:-.95rem; top:50%; transform:translateY(-50%) }
+  button[aria-pressed=true] { color:var(--night); background:var(--sage) }
+  p { color:#d5ddcf; font-size:.96rem }
+  @media(max-width:520px) { .flow { flex-direction:column } button + button:before { content:'↓'; top:-.6rem; left:50% } }
+</style>

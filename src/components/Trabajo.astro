@@ -1,7 +1,19 @@
 ---
-const { date, company, description } = Astro.props;
+import Pair from './Pair.astro';
+const {date,company,description,english,featured} = Astro.props;
 ---
-<article class="row">
+<article class:list={['entry',{featured}]}>
   <span class="date">{date}</span>
-  <div><h3>{company}</h3><p>{description}</p></div>
+  <h3><Pair es={company} en={english[0]} /></h3>
+  <p><Pair es={description} en={english[1]} /></p>
+  {featured && <ul class="tags">{['Java 8','Angular','PostgreSQL','MongoDB'].map(t=><li>{t}</li>)}</ul>}
 </article>
+<style>
+  .entry { position:relative; border-left:1px solid var(--rule); padding:0 0 0 clamp(1.6rem,4vw,4rem); margin-left:.5rem }
+  .entry + .entry { padding-top:2.6rem }
+  .entry::before { content:''; position:absolute; margin-top:.4rem; left:-.45rem; width:.82rem; height:.82rem; border-radius:50%; background:var(--olive); box-shadow:0 0 0 5px var(--tint) }
+  h3 { margin:.5rem 0 1rem }
+  .featured h3 { color:var(--olive); font-size:clamp(2rem,4vw,3rem) }
+  .tags { margin-top:1.2rem }
+  p { max-width:78ch }
+</style>

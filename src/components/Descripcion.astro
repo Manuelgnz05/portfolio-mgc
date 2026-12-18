@@ -1,15 +1,17 @@
 ---
+import Pair from './Pair.astro';
 const en = /\/en\/?$/.test(Astro.url.pathname);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <section class="wrap hero" id="inicio">
   <div>
-    <p class="label"><span></span> {en ? 'Full-stack developer · Seville, Spain' : 'Desarrollador full stack · Sevilla'}</p>
+    <p class="label"><span aria-hidden="true"></span> <Pair en="Full-stack developer · Seville" es="Desarrollador full stack · Sevilla" /></p>
     <h1>Manuel González<br/><em>Caballero</em></h1>
     <p class="role">Java <span>·</span> Spring Boot <span>·</span> Angular</p>
-    <p class="intro">{en
-      ? 'I build web applications with a focus on backend development and REST APIs. At NTT DATA I work with Java, Angular and PostgreSQL while completing my second year of Web Application Development.'
-      : 'Desarrollo aplicaciones web con especial interés en el backend y las API REST. Trabajo con Java, Angular y PostgreSQL en NTT DATA mientras curso 2.º de DAW.'}</p>
+    <p class="intro"><Pair
+      en="I build web applications and REST APIs. At NTT DATA I work with Java, Angular and PostgreSQL while completing my second year of Web Application Development."
+      es="Desarrollo aplicaciones web y API REST. En NTT DATA trabajo con Java, Angular y PostgreSQL mientras curso segundo de Desarrollo de Aplicaciones Web."
+    /></p>
     <div class="actions">
       <a class="button primary" href="#proyectos">{en ? 'View projects' : 'Ver proyectos'} <span aria-hidden="true">↓</span></a>
       <a class="button" href={'https://raw.githubusercontent.com/Manuelgnz05/Manuelgnz05/main/CV-' + (en ? 'EN' : 'ES') + '.pdf'}>{en ? 'Download CV' : 'Descargar CV'}
@@ -23,9 +25,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   </figure>
 </section>
 <style>
+  .actions .button { width: 10.6rem; padding-inline: .5rem; gap:.6rem }
+  @media(max-width: 430px) {
+    .actions { display: grid; grid-template-columns: repeat(2,1fr) }
+    .actions .button { width:100%; min-width: 0; padding-inline: .4rem; white-space: nowrap; font-size: clamp(.74rem,3.55vw,.9rem) }
+  }
   .hero { display: grid; grid-template-columns: 1.65fr 1fr; align-items: center; gap: 5%; padding-block: clamp(4rem,7vw,7.5rem) }
   .label { display: flex; align-items: center; gap: .8rem }
-  .label span { width: 2rem; height: 2px; background: currentColor }
+  .label > span:first-child { flex-shrink: 0; width: 2rem; height: 2px; background: currentColor }
   h1 { font-size: clamp(3rem,6.6vw,5.35rem); line-height: 1; letter-spacing: -.06em }
   em { color: var(--olive) }
   .role { margin-top: 1.4rem; font: 600 clamp(1rem, 1.7vw, 1.25rem) var(--mono) }

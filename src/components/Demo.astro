@@ -1,0 +1,81 @@
+---
+const en = /\/en\/?$/.test(Astro.url.pathname);
+const t = (es:string, english:string) => en? english : es;
+---
+<button type="button" class="button launch" aria-haspopup="dialog" id="try-palcole">{t('Probar PalCole','Try PalCole')} ↗</button>
+<dialog id="palcole" aria-labelledby="demo-title">
+  <form method="dialog"><button class="close" aria-label={t('Cerrar','Close')}>×</button></form>
+  <div class="label">PalCole · Demo</div>
+  <h2 id="demo-title">{t('Compra de un libro','Buying a book')}</h2>
+  <p>{t('Simulación local con datos ficticios. Sin pagos ni pedidos reales.','Local simulation with sample data. No payments or real orders.')}</p>
+  <div class="book">
+    <div class="cover" aria-hidden="true">Java<br/><small>101</small></div>
+    <div><strong>{t('Programación con Java','Programming in Java')}</strong><br/>12 € · {t('Pago en mano','Cash on collection')}</div>
+  </div>
+  <div aria-live="polite">
+    <form id="reserve">
+      <label>{t('Punto de encuentro','Meeting point')}
+        <select name="place">
+          <option>{t('Biblioteca','Library')}</option>
+          <option>{t('Entrada del instituto','School entrance')}</option>
+        </select>
+      </label>
+      <button class="button primary">{t('Reservar libro','Reserve book')}</button>
+    </form>
+    <div id="collect" hidden>
+      <p>{t('Reserva confirmada','Reservation confirmed')} · <strong id="place"></strong></p>
+      <button class="button primary" id="receive">{t('Confirmar recepción','Confirm receipt')}</button>
+    </div>
+    <form id="rate" hidden>
+      <fieldset>
+        <legend>{t('Valora al vendedor','Rate the seller')}</legend>
+        {[1,2,3,4,5].map(n=><label><input type="radio" name="stars" value={n} required /> {n} ★</label>)}
+      </fieldset>
+      <button class="button primary">{t('Guardar valoración','Save rating')}</button>
+    </form>
+    <p id="done" hidden>{t('Compra completada. Valoración','Purchase complete. Rating')} <strong id="score"></strong> / 5 ★</p>
+  </div>
+  <button id="restart">{t('Reiniciar demo','Restart demo')}</button>
+</dialog>
+<script>
+  const modal = document.querySelector<HTMLDialogElement>('#palcole')!;
+  const reserve = modal.querySelector<HTMLFormElement>('#reserve')!;
+  const receive = modal.querySelector<HTMLButtonElement>('#receive')!;
+  const rate = modal.querySelector<HTMLFormElement>('#rate')!;
+  const restart = modal.querySelector<HTMLButtonElement>('#restart')!;
+  const steps = [reserve, receive.parentElement!, rate, modal.querySelector<HTMLElement>('#done')!];
+  function step(index:number) {
+    steps.forEach((element,i) => element.hidden = i !== index);
+    (steps[index].querySelector<HTMLElement>('input,button,select') ?? restart).focus();
+  }
+  document.querySelector<HTMLButtonElement>('#try-palcole')!.onclick = () => modal.showModal();
+  reserve.onsubmit = event => {
+    event.preventDefault();
+    modal.querySelector('#place')!.textContent = String(new FormData(reserve).get('place'));
+    step(1);
+  };
+  receive.onclick = () => step(2);
+  rate.onsubmit = event => {
+    event.preventDefault();
+    modal.querySelector('#score')!.textContent = String(new FormData(rate).get('stars'));
+    step(3);
+  };
+  restart.onclick = () => { reserve.reset(); rate.reset(); step(0); };
+</script>
+<style>
+  button, select { font:inherit; cursor:pointer }
+  .launch { min-width:11rem; background:var(--sage); color:var(--night); border:0; font-weight:600 }
+  .launch:hover { background:#edf6d9 }
+  dialog { width:min(92vw,32rem); max-height:90dvh; padding:clamp(1.25rem,4vw,2.2rem); background:var(--paper); color:var(--ink); border:none; border-radius:1.2rem }
+  dialog::backdrop { background:#121810bd; backdrop-filter:blur(6px) }
+  .close,#restart { background:none; color:inherit; border:0; padding:.3rem }
+  .close { position:absolute; right:1rem; top:.35rem; font-size:1.8rem }
+  #restart { margin-top:.85rem; text-decoration:underline }
+  h2 { font-size:2rem; margin-bottom:.8rem }
+  .book { display:flex; align-items:center; gap:1.1rem; padding:1rem; background:var(--tint); margin:1.2rem 0; border-radius:.6rem }
+  .cover { padding:.9rem; background:#234d42; color:#fff; font:1.35rem var(--serif); border-left:5px solid #769f79; border-radius:2px 6px 6px 2px }
+  select { display:block; width:100%; margin-top:.4rem; padding:.6rem; color:inherit; background:var(--paper); border:1px solid var(--muted); border-radius:.4rem }
+  fieldset { display:flex; flex-wrap:wrap; gap:.6rem; border:1px solid var(--rule) }
+  label { cursor:pointer }
+  .primary { margin-top:1rem }
+</style>

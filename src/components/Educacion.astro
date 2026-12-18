@@ -2,10 +2,10 @@
 import studies from '../data/educacion.json';
 import Estudio from './Estudio.astro';
 const en = /\/en\/?$/.test(Astro.url.pathname);
-const rows = en ? [{title:'Web Application Development',center:'Higher vocational diploma · Santa Joaquina de Vedruna',date:'2025 – Present'}, {title:'Technology Baccalaureate',date:'2021 – 2023'}] : studies;
+const translations = [{title:'Web Application Development',center:'Higher vocational diploma · Santa Joaquina de Vedruna',date:'2025 – Present'}, {title:'Technology Baccalaureate',date:'2021 – 2023'}];
 ---
 <section class="block" id="educacion">
   <p class="label">04 / {en?'Studies':'Estudios'}</p>
   <h2>{en?'Education':'Formación'}</h2>
-  {rows.map(study => <Estudio {...study} />)}
+  {studies.map((study,i) => <Estudio {...study} english={translations[i]} />)}
 </section>

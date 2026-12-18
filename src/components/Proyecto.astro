@@ -1,4 +1,7 @@
 ---
+import Architecture from './Architecture.astro';
+import Demo from './Demo.astro';
+import Pair from './Pair.astro';
 interface Props {
   project: { title: string; description: string; technologies: string[]; links: { label: string; url: string }[] };
 }
@@ -6,42 +9,92 @@ const { project } = Astro.props;
 const en = /\/en\/?$/.test(Astro.url.pathname);
 const palcole = project.title === 'PalCole';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const preview = palcole ? base+'/palcole.webp' : 'https://manuelgnz05.github.io/portfolio-mgc/portfolio-'+(en?'en':'es')+'.png';
+const t = (es:string, english:string) => en? english : es;
+const lang = en?'en':'es';
+const slides = palcole
+  ? [[base+'/palcole.webp', t('Portada de PalCole','PalCole homepage')],[base+'/demo-'+lang+'.png',t('Demo de reserva','Reservation demo')]]
+  : [[base+'/portfolio-'+lang+'.png',t('Portada de MGC','MGC homepage')],[base+'/mobile-'+lang+'.png',t('Vista móvil','Mobile layout')]];
 const labels: Record<string,string> = {'Código fuente':'Source code','Panel de administración':'Admin panel','Web':'Storefront'};
-const description = en ? (palcole
-  ? 'A classmate and I built a marketplace for school supplies. Buyers reserve an item, confirm receipt and can then review the seller.'
-  : 'I built this bilingual Astro portfolio with light and dark themes. It selects projects from GitHub and caches them for an hour.') : project.description;
+const nodes = palcole ? [
+  ['Astro + React','Astro presenta el mercado y React permite administrar la plataforma.','Astro renders the marketplace and React provides the admin panel.'],
+  ['Spring Boot','La API REST autentica con JWT y aplica las reglas de compra.','The REST API authenticates with JWT and enforces the purchase rules.'],
+  ['MySQL','Los artículos, reservas y valoraciones se relacionan en MySQL.','MySQL relates listings, reservations and reviews.']
+] : [
+  ['Astro','Los componentes y los datos JSON generan páginas estáticas en dos idiomas.','Components and JSON data produce static pages in two languages.'],
+  ['Actions','GitHub Actions compila el sitio, ejecuta las pruebas y genera las capturas.','GitHub Actions builds the site, runs tests and generates screenshots.'],
+  ['Pages','Pages sirve el HTML. El navegador consulta GitHub y guarda los resultados durante una hora.','Pages serves the HTML. The browser requests GitHub data and caches results for one hour.']
+];
+const lessons = palcole ? [
+  ['Mi aportación','My contribution','Implementé y probé el flujo de compra en Spring Boot y trabajé en la pantalla de confirmación en Astro.','I implemented and tested the purchase flow in Spring Boot and worked on the confirmation page in Astro.'],
+  ['El reto','Challenge','Reservar un artículo no significa haberlo recibido. El comprador confirma la entrega antes de poder valorar al vendedor.','A reservation does not mean delivery. Buyers must confirm receipt before they can review a seller.'],
+  ['Lo que aprendí','Lessons','Aprendí a comprobar las reglas en la API y a probar el orden de los pasos, además del resultado final.','I learned to enforce rules in the API and test the order of the steps as well as the final result.']
+] : [
+  ['Mi aportación','My contribution','Diseñé la identidad MGC y elegí Astro para generar HTML estático con JavaScript solo donde se necesita interacción.','I designed the MGC identity and chose Astro to serve static HTML with JavaScript only where interaction is needed.'],
+  ['El reto','Challenge','Los proyectos destacados se generan desde JSON. Si GitHub no responde, siguen visibles y se conserva la última lista válida hasta 24 horas.','Featured work comes from JSON. When GitHub is unavailable, the featured work stays visible and the last valid list is retained for up to 24 hours.'],
+  ['Lo que aprendí','Lessons','Medir los dos idiomas en varios anchos me ayudó a evitar saltos de diseño al traducir los textos.','Measuring both languages at different widths helped me prevent layout shifts when switching languages.']
+];
 ---
 <article>
-  <a class="preview" href={preview}>
-    <img src={preview} alt={(en?'View screenshot of ':'Ampliar captura de ')+project.title} loading="lazy" width="1120" height="700" />
-  </a>
+  <div class="gallery" role="group" aria-label={project.title}>
+    {slides.map(([src,alt],i)=><a href={src} hidden={i!==0}>
+      <img src={src} alt={alt} loading="lazy" width="1120" height="700" />
+    </a>)}
+    <div class="controls">
+      <button aria-label={t('Anterior','Previous')+' · '+project.title}>←</button>
+      <span aria-live="polite">1 / {slides.length}</span>
+      <button aria-label={t('Siguiente','Next')+' · '+project.title}>→</button>
+    </div>
+  </div>
   <h3>{project.title}</h3>
-  <p>{description}</p>
-  {palcole && <details>
-    <summary>{en?'My contribution and architecture':'Mi aportación y arquitectura'}</summary>
-    <p>{en?'I implemented and tested the purchase flow in the API and worked on the confirmation page in Astro. A buyer can only review the seller after confirming receipt.':'Implementé y probé el flujo de compra en la API y trabajé en la pantalla de confirmación en Astro. El comprador solo puede valorar al vendedor después de confirmar la recepción.'}</p>
-    <p>{en?'The Astro storefront and React admin panel use a Spring Boot REST API. JWT authenticates requests and MySQL stores reservations and reviews.':'La tienda en Astro y el panel de React consumen una API REST de Spring Boot. La API autentica las peticiones con JWT y guarda las reservas y reseñas en MySQL.'}</p>
-    <a href="https://github.com/Student-Pocket-Loop/palcole-backend/commit/14bfd0ca90dcf0448dc6e9176e3454e39aa2e1da">{en?'View my purchase flow code':'Ver mi código de compra'} ↗</a>
-  </details>}
+  <p><Pair es={project.description} en={palcole
+    ? 'A classmate and I built a marketplace for school supplies. Buyers reserve an item, confirm receipt and can then review the seller.'
+    : 'I designed and published this bilingual site on GitHub Pages with Astro components, light and dark themes and an automatically updated list of projects.'} /></p>
   <ul class="tags">{project.technologies.map(item => <li>{item}</li>)}</ul>
-  <div>{project.links.map(link => <a href={link.url}>{en ? labels[link.label] ?? link.label : link.label} ↗</a>)}</div>
+  <div class="action">{palcole ? <Demo /> : <a class="button" href="#skills"><Pair en="Tech stack" es="Tecnologías" /> ↓</a>}</div>
+  <details>
+    <summary><Pair en="Technical case study" es="Caso técnico" /></summary>
+    {lessons.map(([es,en,a,b])=><div><h4>{t(es,en)}</h4><p>{t(a,b)}</p></div>)}
+    <Architecture nodes={nodes} />
+    {palcole && <a href="https://github.com/Student-Pocket-Loop/palcole-backend/commit/14bfd0ca90dcf0448dc6e9176e3454e39aa2e1da">{t('Ver mi código de compra','View my purchase flow code')} ↗</a>}
+  </details>
+  <div class="links">{project.links.map(link => <a href={link.url}><Pair es={link.label} en={labels[link.label] ?? link.label} /> ↗</a>)}</div>
 </article>
+<script>
+  document.querySelectorAll('.gallery').forEach(gallery => {
+    const slides = gallery.querySelectorAll('a');
+    let index = 0;
+    function move(delta:number) {
+      index = (index + delta + slides.length) % slides.length;
+      slides.forEach((slide,i) => slide.hidden = i !== index);
+      gallery.querySelector('span')!.textContent = (index+1)+' / '+slides.length;
+    }
+    gallery.querySelectorAll('button').forEach((button,i) => button.onclick = () => move(i ? 1 : -1));
+    gallery.addEventListener('keydown', event => {
+      const key = (event as KeyboardEvent).key;
+      if (key === 'ArrowRight' || key === 'ArrowLeft') {
+        move(key === 'ArrowRight'?1:-1);
+        if ((event.target as Element).closest('a')) slides[index].focus();
+      }
+    });
+  });
+</script>
 <style>
-  article { display: flex; flex-direction: column; border: 1px solid #525b4b; border-radius: 1rem; padding: clamp(1.4rem,3vw,2.4rem); background: #2b3228 }
-  details { margin-bottom: 1.45rem }
-  details p { margin: .8rem 0 }
-  summary { cursor: pointer; color: var(--sage); font-weight: 600 }
-  .preview { overflow: hidden; border-radius: .65rem; background: var(--paper) }
-  img { display: block; width: 100%; height: auto; object-fit: cover; object-position: top; aspect-ratio: 1.65 }
-  @media(prefers-reduced-motion:no-preference) {
-    img { transition: transform .35s }
-    .preview:hover img { transform: scale(1.035) }
-  }
-  a { color: var(--sage) }
-  h3 { margin: 1.3rem 0 1rem; font-size: 2.25rem }
-  p { color: #d3d9ce; margin-bottom: 1.6rem }
-  ul { margin-top: auto }
-  .tags li { background: #40493a; font-size: .82rem }
-  div { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; border-top: 1px solid #525b4b; margin-top: 1.5rem; padding-top: 1.2rem; font-size: .95rem }
+  article { display:flex; flex-direction:column; min-width:0; border:1px solid #525b4b; border-radius:1rem; padding:clamp(1.25rem,2.7vw,2rem); background:#2b3228 }
+  .gallery { border-radius:.65rem; overflow:hidden; background:#1b2019 }
+  img { display:block; width:100%; height:auto; aspect-ratio:1.6; object-fit:contain; background:#e9ecdf }
+  .controls { display:flex; align-items:center; justify-content:space-between; font: .9rem var(--mono) }
+  .controls button { width:3.2rem; height:2.7rem; background:transparent; color:var(--sage); border:0; font-size:1.4rem; cursor:pointer }
+  .gallery :focus-visible { outline-offset:-3px }
+  .controls button:hover { background:#394531 }
+  h3 { margin:1.4rem 0 1rem; font-size:2.2rem }
+  p { color:#d5ddcf; margin-bottom:1.2rem }
+  .tags li { background:#414b3b; font-size:.82rem }
+  .action { margin:1.5rem 0 }
+  .action .button { min-width: 11rem }
+  .button { border-color:var(--sage) }
+  a,summary { color:var(--sage) }
+  summary { cursor:pointer; font-weight:600 }
+  h4 { margin:1.2rem 0 .4rem }
+  details { margin-bottom:1.3rem }
+  .links { display:flex; flex-wrap:wrap; gap:.55rem 1rem; border-top:1px solid #525b4b; margin-top:auto; padding-top:1rem; font-size:.94rem }
 </style>

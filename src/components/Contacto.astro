@@ -1,15 +1,28 @@
 ---
 const en = /\/en\/?$/.test(Astro.url.pathname);
+import Pair from './Pair.astro';
+const endpoint = import.meta.env.PUBLIC_CONTACT_URL;
 const email = 'manuelgonzalezcaballero05@gmail.com';
 ---
 <section class="block" id="contacto">
-  <div class="wrap">
+  <div class="wrap contact">
+    <div>
     <p class="label">06 / {en?'Contact':'Contacto'}</p>
-    <h2>{en?'Let’s talk':'¿Hablamos?'}</h2>
+    <h2><Pair en="Let’s talk" es="¿Hablamos?" /></h2>
     <a href={'mailto:' + email}>{email} ↗</a>
     <button hidden type="button" id="copy" data-email={email}>{en?'Copy email':'Copiar correo'}</button>
     <span role="status" id="feedback"></span>
-    <p>{en?'Seville, Spain · Driving licence and own car':'Sevilla, España · Permiso B y vehículo propio'}</p>
+    <p><Pair en="Seville, Spain · Driving licence and own car" es="Sevilla, España · Permiso B y vehículo propio" /></p>
+    </div>
+    <form id="message" data-endpoint={endpoint} hidden>
+      <label>{en?'Name':'Nombre'}<input name="name" autocomplete="name" required minlength="2" maxlength="80"  /></label>
+      <label>{en?'Your email':'Tu correo'}<input name="email" type="email" autocomplete="email" maxlength="160" required /></label>
+      <label class="trap" aria-hidden="true">Website<input name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+      <label>{en?'Message':'Mensaje'}<textarea rows="4" name="message" required minlength="10" maxlength="900"></textarea></label>
+      <p>{endpoint ? <Pair es="El mensaje se enviará mediante Formspree para responder a tu consulta." en="Formspree will deliver your message so I can reply." /> : <Pair es="Se abrirá tu aplicación de correo para que revises y envíes el mensaje." en="Your email app will open so you can review and send your message." />}</p>
+      <button type="submit" class="button primary">{endpoint ? (en?'Send message':'Enviar mensaje') : (en?'Open email app':'Abrir correo')}</button>
+      <p role="status" id="result"></p>
+    </form>
   </div>
 </section>
 <script>
@@ -25,13 +38,53 @@ const email = 'manuelgonzalezcaballero05@gmail.com';
       feedback.textContent = en ? 'Select the email to copy it manually.' : 'Selecciona el correo para copiarlo manualmente.';
     }
   };
+  const form = document.querySelector<HTMLFormElement>('#message')!;
+  const result = document.querySelector<HTMLElement>('#result')!;
+  const submit = form.querySelector('button')!;
+  form.hidden = false;
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const value = (key:string) => String(data.get(key) ?? '').trim();
+    if (value('_gotcha') || submit.disabled) return;
+    if (value('message').length < 10 || value('name').length < 2) {
+      result.textContent = en ? 'Please check your name and message.' : 'Revisa tu nombre y el mensaje.';
+      return;
+    }
+    const endpoint = form.dataset.endpoint;
+    if (!endpoint) {
+      const body = value('message')+'\n\n'+value('name')+'\n'+value('email');
+      const href = 'mailto:'+copy.dataset.email+'?subject=Portfolio%20MGC&body='+encodeURIComponent(body);
+      result.textContent = en?'If no app opens, copy the email address above.':'Si no se abre tu aplicación, copia la dirección de arriba.';
+      window.location.href = href;
+      return;
+    }
+    submit.disabled = true;
+    try {
+      const response = await fetch(endpoint,{method:'POST',body:data,headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
+      if (!response.ok) throw new Error();
+      form.reset();
+      result.textContent = en?'Message sent. Thank you!':'Mensaje enviado. ¡Gracias!';
+    } catch {
+      result.textContent = en?'Delivery failed. Please email me directly.':'No se pudo enviar. Escríbeme por correo.';
+    } finally { submit.disabled = false; }
+  };
 </script>
 <style>
-  button { margin: .75rem; background: var(--paper); border: 1px solid var(--rule); border-radius: 2rem; padding: .6rem 1rem; color: var(--ink); cursor: pointer; font: inherit }
+  .contact { display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap:3rem }
+  form { background:var(--paper); padding:clamp(1.2rem,3vw,2rem); border-radius:1rem }
+  label { display:block; font-weight:600 }
+  input,textarea { width:100%; margin:.35rem 0 1rem; font:inherit; border:1px solid var(--muted); border-radius:.4rem; padding:.6rem; color:inherit; background:var(--paper) }
+  textarea { resize:vertical }
+  .trap { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(100%) }
+  form p { font-size:.92rem }
+  form .button { margin:1.2rem 0 0 }
+  @media(max-width:900px){ .contact { grid-template-columns:1fr; gap:1.5rem } }
+  #copy { display:block; min-width:9rem; margin: .75rem 0; background: var(--paper); border: 1px solid var(--rule); border-radius: 2rem; padding: .6rem 1rem; color: var(--ink); cursor: pointer; font: inherit }
   button:hover { border-color: var(--olive) }
-  @media(max-width: 650px) { button:not([hidden]) { display: block; margin-left: 0 } }
+  @media(max-width: 650px) { #copy:not([hidden]) { display: block; margin-left: 0 } }
   section { background: var(--tint) }
-  h2 { font-size: clamp(3.2rem,8vw,6rem); margin-bottom: 1.2rem }
-  a { font-size: clamp(1rem,3vw,1.8rem); overflow-wrap: anywhere }
+  h2 { font-size: clamp(2.9rem,6.6vw,5.25rem); margin-bottom: 1.2rem }
+  a { font-size: clamp(.95rem,2.1vw,1.4rem); overflow-wrap: anywhere }
   span + p { margin-top: 1.5rem }
 </style>
