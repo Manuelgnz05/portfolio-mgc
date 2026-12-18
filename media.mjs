@@ -3,9 +3,12 @@ import {writeFile} from 'node:fs/promises';
 
 // Match the portrait crop in the original hero at each display density.
 if(!process.argv.includes('--thumbnails')) {
-for (const width of [400,640,960]) {
+for (const width of [360,480,640,720]) {
   await sharp('public/manuel.webp').extract({left:331,top:0,width:720,height:720})
     .resize(width).webp({quality:85}).toFile('public/manuel-'+width+'.webp');
+}
+for (const width of [400,720]) {
+  await sharp('public/palcole.webp').resize(width).webp({quality:82}).toFile('public/palcole-'+width+'.webp');
 }
 for (const lang of ['es','en']) {
   const name='CV-'+lang.toUpperCase()+'.pdf';
@@ -42,7 +45,7 @@ for (const lang of ['es','en']) {
 if(process.argv.includes('--thumbnails')){
   for(const lang of ['es','en']) for(const prefix of ['portfolio','mobile','demo']){
     const name=prefix+'-'+lang;
-    for(const width of [480,960]){
+    for(const width of [480,720,960]){
       await sharp('dist/'+name+'.png').resize({width,withoutEnlargement:true})
         .webp({quality:83}).toFile('dist/'+name+'-'+width+'.webp');
     }

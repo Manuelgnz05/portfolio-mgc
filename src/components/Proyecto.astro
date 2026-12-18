@@ -38,7 +38,7 @@ const lessons = palcole ? [
 <article>
   <div class="gallery" role="group" aria-label={project.title}>
     {slides.map(([src,alt],i)=><a data-zoom data-astro-reload href={src} hidden={i!==0}>
-      <img src={src} srcset={src.endsWith('.png')&&!import.meta.env.DEV ? [480,960].map(w=>src.slice(0,-4)+'-'+w+'.webp '+w+'w').join(', ') : undefined} sizes="(max-width:840px) 80vw, 460px" alt={alt} loading="lazy" width="1120" height="700" />
+      <img src={src} srcset={src.endsWith('palcole.webp') ? [400,720,1120].map(w=>(w===1120?src:base+'/palcole-'+w+'.webp')+' '+w+'w').join(', ') : !import.meta.env.DEV ? [480,720,960].map(w=>src.slice(0,-4)+'-'+w+'.webp '+w+'w').join(', ') : undefined} sizes="(max-width:840px) calc(88vw - 42px), min(39vw, 460px)" alt={alt} loading="lazy" width="1120" height="700" />
     </a>)}
     <div class="controls">
       <button aria-label={t('Anterior','Previous')+' · '+project.title}>←</button>

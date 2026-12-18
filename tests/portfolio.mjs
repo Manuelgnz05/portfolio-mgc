@@ -7,6 +7,7 @@ const root = 'http://127.0.0.1:8765/portfolio-mgc/';
 const browser = await chromium.launch({channel:'chrome'});
 const endpoints = ['','en/'];
 const errors = [];
+let mediaReady=false;
 
 async function open(width, path) {
   const page = await browser.newPage({
@@ -16,6 +17,8 @@ async function open(width, path) {
   page.setDefaultTimeout(12000);
   page.on('pageerror', e => errors.push(e.message));
   await page.route('https://gc.zgo.at/**',r=>r.abort());
+  // Screenshots are built from the first pass, before responsive variants exist.
+  if (!mediaReady) await page.route(/\/(portfolio|mobile|demo)-(en|es)-\d+\.webp$/,r=>r.abort());
   await page.goto(root+path);
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -137,15 +140,18 @@ try {
   }
 
   execFileSync(process.execPath,['media.mjs','--thumbnails'],{stdio:'inherit'});
-  for(const lang of ['es','en']) for(const prefix of ['mobile','portfolio','demo']) for(const w of [480,960]){
+  for(const lang of ['es','en']) for(const prefix of ['mobile','portfolio','demo']) for(const w of [480,720,960]){
     const file=prefix+'-'+lang+'-'+w+'.webp';
     await copyFile('dist/'+file,'.preview/portfolio-mgc/'+file);
   }
+  mediaReady=true;
   const external=new Set();
   const checked=new Set();
   for(const path of endpoints) for(const slug of ['', 'projects/palcole/', 'projects/portfolio/', 'projects/tfg/']){
     const page=await browser.newPage({viewport:{width:360,height:800}});
     page.on('pageerror', e=>errors.push(e.message));
+    // The audit runs after this test. Exercise the no-report state first.
+    await page.route('**/metrics.json',r=>r.abort());
     const response=await page.goto(root+path+slug);
     assert.ok(response.ok());
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,path+slug);
@@ -166,7 +172,11 @@ try {
   }
   for(const href of external){
     try {
-      const result=await fetch(href,{method:'HEAD',signal:AbortSignal.timeout(6000)});
+      let result=await fetch(href,{method:'HEAD',signal:AbortSignal.timeout(6000)});
+      if(result.status===405){
+        result=await fetch(href,{signal:AbortSignal.timeout(6000)});
+        await result.body?.cancel();
+      }
       if(!result.ok) console.warn('::warning::HTTP '+result.status+' '+href);
     } catch { console.warn('::warning::Check URL '+href); }
   }

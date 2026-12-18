@@ -85,10 +85,15 @@ const canonical = new URL((en?'en/':'')+route,home);
           tracker.dataset.goatcounter = 'https://'+document.currentScript.dataset.site+'.goatcounter.com/count';
           tracker.async = true;
           window.goatcounter = {no_onload:true};
-          document.addEventListener('astro:page-load',()=>{
-            if(window.goatcounter?.count) window.goatcounter.count({path:location.pathname});
-          });
-          tracker.onload=()=>window.goatcounter?.count?.({path:location.pathname});
+          let lastPath;
+          function countPage(){
+            if(lastPath!==location.pathname && window.goatcounter?.count){
+              lastPath=location.pathname;
+              window.goatcounter.count({path:lastPath});
+            }
+          }
+          document.addEventListener('astro:page-load',countPage);
+          tracker.onload=countPage;
           document.head.append(tracker);
         }
       </script>}

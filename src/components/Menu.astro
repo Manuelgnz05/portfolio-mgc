@@ -10,7 +10,7 @@ const links = [
 ---
 <header>
   <div class="wrap bar">
-    <a href="#inicio" class="brand" aria-label={en?'MGC · Home':'MGC · Inicio'}><img src={base+'/mgc.webp'} alt="MGC" /></a>
+    <a href="#inicio" class="brand" aria-label={en?'MGC · Home':'MGC · Inicio'}><img src={base+'/mgc.webp'} width="90" height="56" alt="MGC" /></a>
     <nav id="nav" aria-label={en?'Main':'Principal'}>
       {links.map(([id, es, english]) => <a href={'#'+id}><Pair es={es} en={english} /></a>)}
     </nav>

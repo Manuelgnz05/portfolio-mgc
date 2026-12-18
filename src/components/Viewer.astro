@@ -4,7 +4,7 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
 <dialog id="viewer" aria-labelledby="media-title">
   <form method="dialog">
     <strong id="media-title"></strong>
-    <a data-astro-reload target="_blank" rel="noopener">{en?'Open separately':'Abrir aparte'} ↗</a>
+    <a href={Astro.url.pathname} data-astro-reload target="_blank" rel="noopener">{en?'Open separately':'Abrir aparte'} ↗</a>
     <button aria-label={en?'Close':'Cerrar'}>×</button>
   </form>
   <div id="media"></div>

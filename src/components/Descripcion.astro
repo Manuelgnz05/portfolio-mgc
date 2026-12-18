@@ -21,7 +21,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <button class="cv" data-preview={base+'/CV-'+(en?'EN':'ES')+'.pdf'} aria-haspopup="dialog"><Pair es="Vista previa del CV" en="Preview CV"/> ↗</button>
   </div>
   <figure>
-    <img src={base + '/manuel.webp'} srcset={[400,640,960].map(w=>base+'/manuel-'+w+'.webp '+w+'w').join(', ')} sizes="(max-width:820px) min(83vw,370px), min(39vw,480px)" width="640" height="640" fetchpriority="high" alt="Manuel González Caballero" />
+    <img src={base + '/manuel.webp'} srcset={[360,480,640,720].map(w=>base+'/manuel-'+w+'.webp '+w+'w').join(', ')} sizes="(max-width:820px) min(83vw,370px), min(39vw,480px)" width="640" height="640" fetchpriority="high" alt="Manuel González Caballero" />
     <figcaption><a href="https://github.com/Manuelgnz05">GitHub ↗</a><a href="https://www.linkedin.com/in/manuel-gonz%C3%A1lez-caballero/">LinkedIn ↗</a></figcaption>
   </figure>
 </section>
