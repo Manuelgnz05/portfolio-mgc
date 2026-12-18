@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro';
+const home = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+---
+<Layout missing>
+  <main id="content" class="wrap block">
+    <img src={home+'mgc.webp'} width="110" alt="MGC" />
+    <p class="label">Error 404</p>
+    <h1>Página no encontrada</h1>
+    <p lang="en">Page not found</p>
+    <a class="button primary" href={home}>Volver al inicio</a>
+    <a class="button" lang="en" href={home+'en/'}>Home in English</a>
+  </main>
+</Layout>
+<style>
+  h1 { font-size:clamp(3rem,8vw,7rem) }
+  p { margin-block: 1.5rem }
+  a { margin: .4rem .8rem 0 0 }
+  :global([data-theme=dark]) img { filter:invert(1) }
+</style>
