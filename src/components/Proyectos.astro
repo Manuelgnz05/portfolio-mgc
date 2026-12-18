@@ -1,4 +1,6 @@
 ---
+import Architecture from './Architecture.astro';
+import Pair from './Pair.astro';
 import projects from '../data/proyectos.json';
 import Proyecto from './Proyecto.astro';
 const en = /\/en\/?$/.test(Astro.url.pathname);
@@ -8,11 +10,34 @@ const en = /\/en\/?$/.test(Astro.url.pathname);
     <p class="label">01 / {en?'Selected work':'Trabajo destacado'}</p>
     <h2>{en?'Projects':'Proyectos'}</h2>
     <div class="cards">{projects.map(project => <Proyecto project={project} />)}</div>
+    <article id="tfg" aria-labelledby="tfg-title">
+      <p class="label"><Pair es="TFG · En diseño" en="Final project · Design phase" /></p>
+      <h3 id="tfg-title"><Pair es="Catálogo de APIs por suscripción" en="Subscription API marketplace" /></h3>
+      <p><Pair
+        es="Estoy diseñando una plataforma de microservicios para que los desarrolladores puedan comparar APIs, elegir un plan y consultar cuántas peticiones les quedan."
+        en="I’m designing a microservices platform where developers can compare APIs, choose a plan and see how many requests they have left."
+      /></p>
+      <details>
+        <summary><Pair es="Cómo se procesaría una petición" en="How a request would be processed" /></summary>
+        <Architecture nodes={[
+          ['Gateway','La puerta de enlace validaría la clave de acceso y comprobaría la suscripción.','The gateway would validate the API key and check the subscription.'],
+          [en?'Quota':'Cuota','El servicio de consumo comprobaría el límite del plan sin descontar dos veces la misma petición.','The usage service would check the plan limit without counting the same request twice.'],
+          ['API','La plataforma enviaría la petición a la API externa y devolvería la respuesta al desarrollador.','The platform would forward the request to the external API and return its response to the developer.']
+        ]} />
+      </details>
+      <a href="https://github.com/Manuelgnz05/documentos-TFG"><Pair es="Ver propuesta del TFG" en="View project proposal" /> ↗</a>
+    </article>
   </div>
 </section>
 <style>
   section { background: var(--night); color: #f7f7f2 }
   .label { color: var(--sage) }
   .cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.3rem }
+  #tfg { margin-top:1.3rem; padding:clamp(1.25rem,2.7vw,2rem); background:#2b3228; border:1px solid #525b4b; border-radius:1rem }
+  #tfg h3 { font-size:clamp(1.8rem,4vw,2.2rem); margin:.6rem 0 1rem }
+  #tfg p:not(.label) { max-width:68ch; color:#d5ddcf }
+  #tfg details { margin:1.2rem 0; max-width:42rem }
+  #tfg summary { cursor:pointer; font-weight:600 }
+  #tfg a, #tfg summary { color:var(--sage) }
   @media(max-width: 840px) { .cards { grid-template-columns: 1fr } }
 </style>
