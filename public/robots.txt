@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://manuelgnz05.github.io/portfolio-mgc/sitemap.xml
