@@ -23,7 +23,7 @@ const nodes = palcole ? [
 ] : [
   ['Astro','Los componentes y los datos JSON generan páginas estáticas en dos idiomas.','Components and JSON data produce static pages in two languages.'],
   ['Actions','GitHub Actions compila el sitio, ejecuta las pruebas y genera las capturas.','GitHub Actions builds the site, runs tests and generates screenshots.'],
-  ['Pages','Pages sirve el HTML. El navegador consulta GitHub y guarda los resultados durante una hora.','Pages serves the HTML. The browser requests GitHub data and caches results for one hour.']
+  ['Pages','GitHub Pages sirve las dos versiones con sus imágenes y estilos.','GitHub Pages serves both versions with their images and styles.']
 ];
 const lessons = palcole ? [
   ['Mi aportación','My contribution','Implementé y probé el flujo de compra en Spring Boot y trabajé en la pantalla de confirmación en Astro.','I implemented and tested the purchase flow in Spring Boot and worked on the confirmation page in Astro.'],
@@ -31,7 +31,7 @@ const lessons = palcole ? [
   ['Lo que aprendí','Lessons','Aprendí a comprobar las reglas en la API y a probar el orden de los pasos, además del resultado final.','I learned to enforce rules in the API and test the order of the steps as well as the final result.']
 ] : [
   ['Mi aportación','My contribution','Diseñé la identidad MGC y elegí Astro para generar HTML estático con JavaScript solo donde se necesita interacción.','I designed the MGC identity and chose Astro to serve static HTML with JavaScript only where interaction is needed.'],
-  ['El reto','Challenge','Los proyectos destacados se generan desde JSON. Si GitHub no responde, siguen visibles y se conserva la última lista válida hasta 24 horas.','Featured work comes from JSON. When GitHub is unavailable, the featured work stays visible and the last valid list is retained for up to 24 hours.'],
+  ['El reto','Challenge','Al cambiar de idioma, los textos ocupan espacios distintos. Reservé en cada tarjeta el espacio de la traducción más larga.','Text length varies between languages. I reserved enough space in each card for the longer translation.'],
   ['Lo que aprendí','Lessons','Medir los dos idiomas en varios anchos me ayudó a evitar saltos de diseño al traducir los textos.','Measuring both languages at different widths helped me prevent layout shifts when switching languages.']
 ];
 ---
@@ -49,7 +49,7 @@ const lessons = palcole ? [
   <h3>{project.title}</h3>
   <p><Pair es={project.description} en={palcole
     ? 'A classmate and I built a marketplace for school supplies. Buyers reserve an item, confirm receipt and can then review the seller.'
-    : 'I designed and published this bilingual site on GitHub Pages with Astro components, light and dark themes and an automatically updated list of projects.'} /></p>
+    : 'I designed and published this bilingual site on GitHub Pages with Astro components, light and dark themes and automated browser tests.'} /></p>
   <ul class="tags">{project.technologies.map(item => <li>{item}</li>)}</ul>
   <div class="action">{palcole ? <Demo /> : <a class="button" href="#skills"><Pair en="Tech stack" es="Tecnologías" /> ↓</a>}</div>
   <details>

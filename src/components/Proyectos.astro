@@ -1,6 +1,4 @@
 ---
-import Architecture from './Architecture.astro';
-import Pair from './Pair.astro';
 import projects from '../data/proyectos.json';
 import Proyecto from './Proyecto.astro';
 const en = /\/en\/?$/.test(Astro.url.pathname);
@@ -10,101 +8,11 @@ const en = /\/en\/?$/.test(Astro.url.pathname);
     <p class="label">01 / {en?'Selected work':'Trabajo destacado'}</p>
     <h2>{en?'Projects':'Proyectos'}</h2>
     <div class="cards">{projects.map(project => <Proyecto project={project} />)}</div>
-    <aside>
-      <p class="label">{en?'Final project · Proposal':'TFG · Propuesta'}</p>
-      <h3><Pair es="Catálogo de API por suscripción" en="Subscription API marketplace" /></h3>
-      <p><Pair es="Estoy diseñando una plataforma de microservicios para contratar API externas y medir su uso. El reto es que un reintento no consuma dos veces la cuota." en="I’m designing a microservices platform for subscribing to third-party APIs and tracking usage. The challenge is to avoid counting the same request twice when it is retried." /></p>
-      <details>
-        <summary><Pair en="Proposed architecture" es="Arquitectura propuesta" /></summary>
-        <Architecture nodes={[
-          ['Gateway','Validaría la clave y la suscripción antes de aceptar una petición.','It would check the key and subscription before accepting a request.'],
-          [en?'Quota':'Cuota','Comprobaría el identificador de la petición para no duplicar el consumo.','It would check request identifiers to avoid double counting.'],
-          ['API','La plataforma llamaría al proveedor externo y registraría el resultado.','The platform would call the provider and record the result.']
-        ]}/>
-      </details>
-      <a href="https://github.com/Manuelgnz05/documentos-TFG">{en?'Project documents':'Documentación del TFG'} ↗</a>
-    </aside>
-    <div class="more">
-      <h3><Pair en="More on GitHub" es="Más en GitHub" /></h3>
-      <a href="https://github.com/Manuelgnz05?tab=repositories"><Pair en="All repositories" es="Todos los repositorios" /> ↗</a>
-    </div>
-    <ul id="repos" aria-label={en?'Recent repositories':'Repositorios recientes'} hidden></ul>
   </div>
 </section>
-<script>
-  interface Repo {
-    name: string;
-    language: string | null;
-    fork: boolean;
-    archived: boolean;
-    private: boolean;
-  }
-
-  // Los destacados siguen visibles aunque GitHub limite las consultas.
-  async function loadRepos() {
-    const list = document.querySelector<HTMLUListElement>('#repos')!;
-    const owner = 'Manuelgnz05';
-    const excluded = new Set([owner.toLowerCase(), 'portfolioweb', 'portfolio-mgc']);
-    const cacheKey = 'mgc-repos-v2';
-    const hour = 3600000;
-    let recent: Pick<Repo, 'name'|'language'>[] = [];
-    let age = Infinity;
-    try {
-      const cache = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-      if (cache && Array.isArray(cache.items) && Date.now() - cache.time < 24 * hour) {
-        recent = cache.items;
-        age = Date.now() - cache.time;
-      }
-    } catch { /* El navegador puede bloquear el almacenamiento. */ }
-    if (age >= hour) {
-      try {
-        const response = await fetch(
-          import.meta.env.PUBLIC_REPOS_URL || 'https://api.github.com/users/' + owner + '/repos?type=owner&sort=pushed&direction=desc&per_page=100',
-          { signal: AbortSignal.timeout(7000) }
-        );
-        if (!response.ok) throw new Error('GitHub unavailable');
-        const repos: (Repo & {topics?: string[]})[] = await response.json();
-        // La etiqueta portfolio permite seleccionar proyectos nuevos sin editar código.
-        const selected = new Set(['tiendaropa', 'perfumehud', 'pokepractica-docker']);
-        recent = repos.filter(repo =>
-          !repo.fork && !repo.archived && !repo.private && !excluded.has(repo.name.toLowerCase()) &&
-          (selected.has(repo.name.toLowerCase()) || repo.topics?.includes('portfolio'))
-        ).slice(0, 4).map(({name,language}) => ({name,language}));
-        localStorage.setItem(cacheKey, JSON.stringify({time: Date.now(),items:recent}));
-      } catch { /* Si GitHub falla se mantiene la última lista válida. */ }
-    }
-    for (const repo of recent) {
-      const row = document.createElement('li');
-      const link = document.createElement('a');
-      link.href = 'https://github.com/' + owner + '/' + encodeURIComponent(repo.name);
-      const titles: Record<string,string> = {tiendaropa:'Tienda de ropa', perfumehud:'Perfume HUD', 'pokepractica-docker':'Pokémon · Docker'};
-      if (document.documentElement.lang === 'en') titles.tiendaropa = 'Clothing store';
-      link.textContent = (titles[repo.name.toLowerCase()] ?? repo.name) + ' ↗';
-      const language = document.createElement('span');
-      language.textContent = repo.language || '';
-      row.append(link, language);
-      list.append(row);
-    }
-    list.hidden = !recent.length;
-  }
-  loadRepos().catch(() => {
-    // Sin conexión se conserva el enlace directo al perfil.
-  });
-</script>
 <style>
-  aside { margin-top:1.3rem; padding:clamp(1.3rem,3vw,2.25rem); border:1px solid #525b4b; border-radius:1rem }
-  aside p:not(.label) { margin:1rem 0; color:#d5ddcf }
-  aside a, summary { color:var(--sage) }
-  summary { cursor:pointer }
-  details { margin-bottom:1rem }
-  .more a { white-space:nowrap }
   section { background: var(--night); color: #f7f7f2 }
-  .label, .more a { color: var(--sage) }
+  .label { color: var(--sage) }
   .cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.3rem }
-  .more, #repos :global(li) { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; flex-wrap: wrap }
-  .more { margin-top: 3rem }
-  #repos { padding: 0; margin-bottom: 0; overflow-wrap: anywhere }
-  #repos :global(li) { border-top: 1px solid #525b4b; padding-block: 1rem }
-  #repos :global(span) { color: var(--sage); font: .9rem var(--mono) }
   @media(max-width: 840px) { .cards { grid-template-columns: 1fr } }
 </style>
