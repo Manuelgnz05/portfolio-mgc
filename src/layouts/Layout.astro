@@ -1,6 +1,7 @@
 ---
 const en = /\/en\/?$/.test(Astro.url.pathname);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const analytics = import.meta.env.PUBLIC_GOATCOUNTER_SITE;
 const { missing = false } = Astro.props;
 const home = new URL(base+'/', Astro.site);
 const title = missing ? '404 · MGC' : 'Manuel González Caballero · '+(en?'Full-stack developer':'Desarrollador full stack')+' | Java · Spring Boot';
@@ -17,6 +18,7 @@ const canonical = new URL(en?'en/':'',home);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="icon" href={base + '/favicon-32.png'} />
+    <link rel="sitemap" type="application/xml" href={base+'/sitemap.xml'} />
     <title>{title}</title>
     {missing ? <meta name="robots" content="noindex" /> : <>
       <link rel="canonical" href={canonical} />
@@ -59,10 +61,27 @@ const canonical = new URL(en?'en/':'',home);
         document.querySelectorAll('section:not(#inicio)').forEach(section => observer.observe(section));
       }
     </script>
+    {!missing && analytics && /^[a-z0-9-]+$/.test(analytics) &&
+      <script is:inline data-site={analytics}>
+        if (navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl) {
+          const tracker = document.createElement('script');
+          tracker.src = 'https://gc.zgo.at/count.js';
+          tracker.dataset.goatcounter = 'https://'+document.currentScript.dataset.site+'.goatcounter.com/count';
+          tracker.async = true;
+          document.head.append(tracker);
+        }
+      </script>}
   </body>
 </html>
 
 <style is:global>
+  @media(prefers-reduced-motion:no-preference) {
+    @view-transition { navigation: auto }
+    ::view-transition-old(root),::view-transition-new(root) { animation-duration:.24s }
+    body,header,section,.button,button { transition:background-color .22s,color .22s,border-color .22s }
+  }
+  [hidden] { display:none !important }
+  body:has(dialog[open]) { overflow:hidden }
   .skip { position: fixed; top: -100px; left: 1rem; z-index: 20; background: var(--paper); padding: .8rem }
   .skip:focus { top: 1rem }
   .button:focus-visible { outline-color: var(--olive) }
