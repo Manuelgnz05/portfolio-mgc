@@ -122,7 +122,10 @@ try {
     assert.ok(await page.locator('#viewer iframe').isVisible());
     await page.keyboard.press('Escape');
     await page.locator('[data-zoom]').first().click();
-    assert.ok(await page.locator('#viewer img').isVisible());
+    const zoomed=page.locator('#viewer[open] img');
+    await zoomed.waitFor({state:'visible'});
+    await zoomed.evaluate(image=>image.decode());
+    assert.ok(await zoomed.isVisible());
     await page.keyboard.press('Escape');
     await page.evaluate(()=>window.mgcTest=true);
     await page.locator('.lang').click();
