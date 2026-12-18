@@ -10,4 +10,34 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://manuelgnz05.github.io/portfolio-mgc/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://manuelgnz05.github.io/portfolio-mgc/en/" />
   </url>
+  <url>
+    <loc>https://manuelgnz05.github.io/portfolio-mgc/projects/palcole/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://manuelgnz05.github.io/portfolio-mgc/projects/palcole/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://manuelgnz05.github.io/portfolio-mgc/en/projects/palcole/" />
+  </url>
+  <url>
+    <loc>https://manuelgnz05.github.io/portfolio-mgc/en/projects/palcole/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://manuelgnz05.github.io/portfolio-mgc/projects/palcole/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://manuelgnz05.github.io/portfolio-mgc/en/projects/palcole/" />
+  </url>
+  <url>
+    <loc>https://manuelgnz05.github.io/portfolio-mgc/projects/portfolio/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://manuelgnz05.github.io/portfolio-mgc/projects/portfolio/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://manuelgnz05.github.io/portfolio-mgc/en/projects/portfolio/" />
+  </url>
+  <url>
+    <loc>https://manuelgnz05.github.io/portfolio-mgc/en/projects/portfolio/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://manuelgnz05.github.io/portfolio-mgc/projects/portfolio/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://manuelgnz05.github.io/portfolio-mgc/en/projects/portfolio/" />
+  </url>
+  <url>
+    <loc>https://manuelgnz05.github.io/portfolio-mgc/projects/tfg/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://manuelgnz05.github.io/portfolio-mgc/projects/tfg/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://manuelgnz05.github.io/portfolio-mgc/en/projects/tfg/" />
+  </url>
+  <url>
+    <loc>https://manuelgnz05.github.io/portfolio-mgc/en/projects/tfg/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://manuelgnz05.github.io/portfolio-mgc/projects/tfg/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://manuelgnz05.github.io/portfolio-mgc/en/projects/tfg/" />
+  </url>
 </urlset>

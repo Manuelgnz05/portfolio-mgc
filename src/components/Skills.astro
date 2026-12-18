@@ -1,5 +1,7 @@
 ---
 import skills from '../data/skills.json';
+import Pair from './Pair.astro';
+const root = import.meta.env.BASE_URL.replace(/\/$/,'');
 import Skill from './Skill.astro';
 const en = /\/en\/?$/.test(Astro.url.pathname);
 const rows = en ? skills.map(skill => ({...skill, name: skill.name === 'Datos' ? 'Data' : skill.name === 'Herramientas' ? 'Tools' : skill.name})) : skills;
@@ -8,5 +10,10 @@ const rows = en ? skills.map(skill => ({...skill, name: skill.name === 'Datos' ?
   <p class="label">03 / {en?'Web development':'Desarrollo web'}</p>
   <h2>{en?'Tech stack':'Tecnologías'}</h2>
   {rows.map(skill => <Skill {...skill} />)}
+  <div class="learning">
+    <h3><Pair es="Ahora estoy aprendiendo" en="What I’m learning"/></h3>
+    <p><Pair es="En mi TFG estudio cómo separar los datos de cada microservicio, comunicar servicios mediante eventos y controlar el consumo de APIs." en="For my final project I’m exploring how to isolate each service’s data, exchange events and track API usage."/></p>
+    <a href={root+(en?'/en/':'/')+'projects/tfg/'}><Pair es="Ver el diseño del TFG" en="Explore the design"/> →</a>
+  </div>
 </section>
-<style>section { padding-bottom: 4rem }</style>
+<style>.learning { padding:1.6rem; background:var(--tint); border-radius:1rem } .learning p { margin:1rem 0 } a { font-weight:600; color:var(--olive) } section { padding-bottom: 4rem }</style>

@@ -1,6 +1,6 @@
 ---
 const { nodes } = Astro.props as {nodes:string[][]};
-const en = /\/en\/?$/.test(Astro.url.pathname);
+const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
 ---
 <div class="architecture">
   <div class="flow" role="group" aria-label={en?'Explore the architecture':'Explorar la arquitectura'}>
@@ -11,12 +11,14 @@ const en = /\/en\/?$/.test(Astro.url.pathname);
   </div>
 </div>
 <script>
-  document.querySelectorAll('.architecture').forEach(diagram => {
-    const buttons = diagram.querySelectorAll('button');
-    const notes = diagram.querySelectorAll('p');
-    buttons.forEach((button,index) => button.onclick = () => {
-      buttons.forEach((item,i) => item.setAttribute('aria-pressed',String(i===index)));
-      notes.forEach((item,i) => item.hidden = index !== i);
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll('.architecture').forEach(diagram => {
+      const buttons = diagram.querySelectorAll('button');
+      const notes = diagram.querySelectorAll('p');
+      buttons.forEach((button,index) => button.onclick = () => {
+        buttons.forEach((item,i) => item.setAttribute('aria-pressed',String(i===index)));
+        notes.forEach((item,i) => item.hidden = index !== i);
+      });
     });
   });
 </script>

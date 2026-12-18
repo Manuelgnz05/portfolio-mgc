@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { mkdir, copyFile } from 'node:fs/promises';
@@ -53,6 +54,14 @@ try {
     const modal = page.locator('#palcole');
     await modal.waitFor();
     const click = selector => modal.locator(selector).click();
+    await click('#favorite');
+    await click('[data-panel="catalog"]');
+    assert.equal(await modal.locator('#entries button').count(),3);
+    await modal.locator('#entries button').nth(1).click();
+    assert.match(await modal.locator('#demo-title').textContent(), /datos|Database/);
+    await click('[data-panel="saved"]');
+    await click('#entries button');
+    assert.match(await modal.locator('#demo-title').textContent(), /Java/);
     await click('#buy');
     await capture(page,'demo-'+lang+'.png',modal.locator('#checkout'));
     await click('#reserve [data-close]');
@@ -75,6 +84,12 @@ try {
     await click('#messages button');
     assert.match(await modal.locator('#history').textContent(),/Biblioteca/);
     await click('#conversation [data-close]');
+    await click('[data-panel="inbox"]');
+    await click('#entries button');
+    assert.match(await modal.locator('#history').textContent(),/Biblioteca/);
+    await click('#conversation [data-close]');
+    await click('[data-panel="profile"]');
+    await click('#entries button');
     await click('#receive');
     await click('#rate [data-close]');
     await click('#review');
@@ -100,6 +115,18 @@ try {
     await node.click();
     assert.equal(await node.getAttribute('aria-pressed'),'true');
     assert.ok(await page.locator('#message').evaluate(form=>!form.checkValidity()));
+    await page.locator('[data-preview]').click();
+    assert.ok(await page.locator('#viewer iframe').isVisible());
+    await page.keyboard.press('Escape');
+    await page.locator('[data-zoom]').first().click();
+    assert.ok(await page.locator('#viewer img').isVisible());
+    await page.keyboard.press('Escape');
+    await page.evaluate(()=>window.mgcTest=true);
+    await page.locator('.lang').click();
+    await page.waitForFunction(lang=>document.documentElement.lang!==lang,lang);
+    assert.ok(await page.evaluate(()=>window.mgcTest));
+    await page.locator('#try-palcole').click();
+    await page.locator('#palcole').waitFor();
     await page.close();
     const mobile = await open(390,path);
     await capture(mobile,'mobile-'+lang+'.png');
@@ -109,6 +136,40 @@ try {
     await mobile.close();
   }
 
+  execFileSync(process.execPath,['media.mjs','--thumbnails'],{stdio:'inherit'});
+  for(const lang of ['es','en']) for(const prefix of ['mobile','portfolio','demo']) for(const w of [480,960]){
+    const file=prefix+'-'+lang+'-'+w+'.webp';
+    await copyFile('dist/'+file,'.preview/portfolio-mgc/'+file);
+  }
+  const external=new Set();
+  const checked=new Set();
+  for(const path of endpoints) for(const slug of ['', 'projects/palcole/', 'projects/portfolio/', 'projects/tfg/']){
+    const page=await browser.newPage({viewport:{width:360,height:800}});
+    page.on('pageerror', e=>errors.push(e.message));
+    const response=await page.goto(root+path+slug);
+    assert.ok(response.ok());
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,path+slug);
+    const links=await page.locator('a[href]').evaluateAll(nodes=>nodes.map(a=>a.href));
+    for(const href of links){
+      const url=new URL(href);
+      if(url.origin!==new URL(root).origin){
+        if(url.protocol==='https:') external.add(href);
+        continue;
+      }
+      if(url.hash && url.pathname===new URL(page.url()).pathname) assert.ok(await page.locator(url.hash).count(),href);
+      if(!checked.has(url.pathname)){
+        assert.ok((await page.request.get(href)).ok(),href);
+        checked.add(url.pathname);
+      }
+    }
+    await page.close();
+  }
+  for(const href of external){
+    try {
+      const result=await fetch(href,{method:'HEAD',signal:AbortSignal.timeout(6000)});
+      if(!result.ok) console.warn('::warning::HTTP '+result.status+' '+href);
+    } catch { console.warn('::warning::Check URL '+href); }
+  }
   for (const width of [360,390,768,1024,1280,1440]) {
     const layouts = [];
     for (const path of endpoints) {

@@ -6,7 +6,7 @@ interface Props {
   project: { title: string; description: string; technologies: string[]; links: { label: string; url: string }[] };
 }
 const { project } = Astro.props;
-const en = /\/en\/?$/.test(Astro.url.pathname);
+const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
 const palcole = project.title === 'PalCole';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const t = (es:string, english:string) => en? english : es;
@@ -37,8 +37,8 @@ const lessons = palcole ? [
 ---
 <article>
   <div class="gallery" role="group" aria-label={project.title}>
-    {slides.map(([src,alt],i)=><a href={src} hidden={i!==0}>
-      <img src={src} alt={alt} loading="lazy" width="1120" height="700" />
+    {slides.map(([src,alt],i)=><a data-zoom data-astro-reload href={src} hidden={i!==0}>
+      <img src={src} srcset={src.endsWith('.png')&&!import.meta.env.DEV ? [480,960].map(w=>src.slice(0,-4)+'-'+w+'.webp '+w+'w').join(', ') : undefined} sizes="(max-width:840px) 80vw, 460px" alt={alt} loading="lazy" width="1120" height="700" />
     </a>)}
     <div class="controls">
       <button aria-label={t('Anterior','Previous')+' · '+project.title}>←</button>
@@ -58,24 +58,27 @@ const lessons = palcole ? [
     <Architecture nodes={nodes} />
     {palcole && <a href="https://github.com/Student-Pocket-Loop/palcole-backend/commit/14bfd0ca90dcf0448dc6e9176e3454e39aa2e1da">{t('Ver mi código de compra','View my purchase flow code')} ↗</a>}
   </details>
+  <a class="case" href={base+(en?"/en/":"/")+"projects/"+(palcole?"palcole":"portfolio")+"/"}><Pair es="Explorar proyecto" en="Explore project"/> →</a>
   <div class="links">{project.links.map(link => <a href={link.url}><Pair es={link.label} en={labels[link.label] ?? link.label} /> ↗</a>)}</div>
 </article>
 <script>
-  document.querySelectorAll('.gallery').forEach(gallery => {
-    const slides = gallery.querySelectorAll('a');
-    let index = 0;
-    function move(delta:number) {
-      index = (index + delta + slides.length) % slides.length;
-      slides.forEach((slide,i) => slide.hidden = i !== index);
-      gallery.querySelector('span')!.textContent = (index+1)+' / '+slides.length;
-    }
-    gallery.querySelectorAll('button').forEach((button,i) => button.onclick = () => move(i ? 1 : -1));
-    gallery.addEventListener('keydown', event => {
-      const key = (event as KeyboardEvent).key;
-      if (key === 'ArrowRight' || key === 'ArrowLeft') {
-        move(key === 'ArrowRight'?1:-1);
-        if ((event.target as Element).closest('a')) slides[index].focus();
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll('.gallery').forEach(gallery => {
+      const slides = gallery.querySelectorAll('a');
+      let index = 0;
+      function move(delta:number) {
+        index = (index + delta + slides.length) % slides.length;
+        slides.forEach((slide,i) => slide.hidden = i !== index);
+        gallery.querySelector('span')!.textContent = (index+1)+' / '+slides.length;
       }
+      gallery.querySelectorAll('button').forEach((button,i) => button.onclick = () => move(i ? 1 : -1));
+      gallery.addEventListener('keydown', event => {
+        const key = (event as KeyboardEvent).key;
+        if (key === 'ArrowRight' || key === 'ArrowLeft') {
+          move(key === 'ArrowRight'?1:-1);
+          if ((event.target as Element).closest('a')) slides[index].focus();
+        }
+      });
     });
   });
 </script>
@@ -97,5 +100,6 @@ const lessons = palcole ? [
   summary { cursor:pointer; font-weight:600 }
   h4 { margin:1.2rem 0 .4rem }
   details { margin-bottom:1.3rem }
+  .case { margin-bottom:1.2rem; font-weight:600 }
   .links { display:flex; flex-wrap:wrap; gap:.55rem 1rem; border-top:1px solid #525b4b; margin-top:auto; padding-top:1rem; font-size:.94rem }
 </style>

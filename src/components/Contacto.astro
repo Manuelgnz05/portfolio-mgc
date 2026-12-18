@@ -1,5 +1,5 @@
 ---
-const en = /\/en\/?$/.test(Astro.url.pathname);
+const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
 import Pair from './Pair.astro';
 const endpoint = import.meta.env.PUBLIC_CONTACT_URL;
 const email = 'manuelgonzalezcaballero05@gmail.com';
@@ -26,49 +26,52 @@ const email = 'manuelgonzalezcaballero05@gmail.com';
   </div>
 </section>
 <script>
-  const copy = document.querySelector<HTMLButtonElement>('#copy')!;
-  const feedback = document.querySelector('#feedback')!;
-  const en = document.documentElement.lang === 'en';
-  if (navigator.clipboard) copy.hidden = false;
-  copy.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(copy.dataset.email!);
-      feedback.textContent = en ? 'Copied!' : '¡Copiado!';
-    } catch {
-      feedback.textContent = en ? 'Select the email to copy it manually.' : 'Selecciona el correo para copiarlo manualmente.';
-    }
-  };
-  const form = document.querySelector<HTMLFormElement>('#message')!;
-  const result = document.querySelector<HTMLElement>('#result')!;
-  const submit = form.querySelector('button')!;
-  form.hidden = false;
-  form.onsubmit = async event => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const value = (key:string) => String(data.get(key) ?? '').trim();
-    if (value('_gotcha') || submit.disabled) return;
-    if (value('message').length < 10 || value('name').length < 2) {
-      result.textContent = en ? 'Please check your name and message.' : 'Revisa tu nombre y el mensaje.';
-      return;
-    }
-    const endpoint = form.dataset.endpoint;
-    if (!endpoint) {
-      const body = value('message')+'\n\n'+value('name')+'\n'+value('email');
-      const href = 'mailto:'+copy.dataset.email+'?subject=Portfolio%20MGC&body='+encodeURIComponent(body);
-      result.textContent = en?'If no app opens, copy the email address above.':'Si no se abre tu aplicación, copia la dirección de arriba.';
-      window.location.href = href;
-      return;
-    }
-    submit.disabled = true;
-    try {
-      const response = await fetch(endpoint,{method:'POST',body:data,headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
-      if (!response.ok) throw new Error();
-      form.reset();
-      result.textContent = en?'Message sent. Thank you!':'Mensaje enviado. ¡Gracias!';
-    } catch {
-      result.textContent = en?'Delivery failed. Please email me directly.':'No se pudo enviar. Escríbeme por correo.';
-    } finally { submit.disabled = false; }
-  };
+  document.addEventListener('astro:page-load', () => {
+    if (!document.querySelector('#copy')) return;
+    const copy = document.querySelector<HTMLButtonElement>('#copy')!;
+    const feedback = document.querySelector('#feedback')!;
+    const en = document.documentElement.lang === 'en';
+    if (navigator.clipboard) copy.hidden = false;
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(copy.dataset.email!);
+        feedback.textContent = en ? 'Copied!' : '¡Copiado!';
+      } catch {
+        feedback.textContent = en ? 'Select the email to copy it manually.' : 'Selecciona el correo para copiarlo manualmente.';
+      }
+    };
+    const form = document.querySelector<HTMLFormElement>('#message')!;
+    const result = document.querySelector<HTMLElement>('#result')!;
+    const submit = form.querySelector('button')!;
+    form.hidden = false;
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const value = (key:string) => String(data.get(key) ?? '').trim();
+      if (value('_gotcha') || submit.disabled) return;
+      if (value('message').length < 10 || value('name').length < 2) {
+        result.textContent = en ? 'Please check your name and message.' : 'Revisa tu nombre y el mensaje.';
+        return;
+      }
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) {
+        const body = value('message')+'\n\n'+value('name')+'\n'+value('email');
+        const href = 'mailto:'+copy.dataset.email+'?subject=Portfolio%20MGC&body='+encodeURIComponent(body);
+        result.textContent = en?'If no app opens, copy the email address above.':'Si no se abre tu aplicación, copia la dirección de arriba.';
+        window.location.href = href;
+        return;
+      }
+      submit.disabled = true;
+      try {
+        const response = await fetch(endpoint,{method:'POST',body:data,headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
+        if (!response.ok) throw new Error();
+        form.reset();
+        result.textContent = en?'Message sent. Thank you!':'Mensaje enviado. ¡Gracias!';
+      } catch {
+        result.textContent = en?'Delivery failed. Please email me directly.':'No se pudo enviar. Escríbeme por correo.';
+      } finally { submit.disabled = false; }
+    };
+  });
 </script>
 <style>
   .contact { display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap:3rem }

@@ -25,6 +25,7 @@ const en = /\/en\/?$/.test(Astro.url.pathname);
           ['API','La plataforma enviaría la petición a la API externa y devolvería la respuesta al desarrollador.','The platform would forward the request to the external API and return its response to the developer.']
         ]} />
       </details>
+      <a class="road" href={import.meta.env.BASE_URL.replace(/\/$/,"")+(en?"/en/":"/")+"projects/tfg/"}><Pair es="Diagramas y hoja de ruta" en="Diagrams and roadmap"/> →</a>
       <a href="https://github.com/Manuelgnz05/documentos-TFG"><Pair es="Ver propuesta del TFG" en="View project proposal" /> ↗</a>
     </article>
   </div>
@@ -33,6 +34,7 @@ const en = /\/en\/?$/.test(Astro.url.pathname);
   section { background: var(--night); color: #f7f7f2 }
   .label { color: var(--sage) }
   .cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.3rem }
+  .road { display:block; font-weight:600; margin-bottom:.8rem }
   #tfg { margin-top:1.3rem; padding:clamp(1.25rem,2.7vw,2rem); background:#2b3228; border:1px solid #525b4b; border-radius:1rem }
   #tfg h3 { font-size:clamp(1.8rem,4vw,2.2rem); margin:.6rem 0 1rem }
   #tfg p:not(.label) { max-width:68ch; color:#d5ddcf }

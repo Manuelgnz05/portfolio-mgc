@@ -1,0 +1,54 @@
+---
+const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
+---
+<dialog id="viewer" aria-labelledby="media-title">
+  <form method="dialog">
+    <strong id="media-title"></strong>
+    <a data-astro-reload target="_blank" rel="noopener">{en?'Open separately':'Abrir aparte'} ↗</a>
+    <button aria-label={en?'Close':'Cerrar'}>×</button>
+  </form>
+  <div id="media"></div>
+</dialog>
+<script>
+  document.addEventListener('astro:page-load',()=>{
+    const viewer=document.querySelector<HTMLDialogElement>('#viewer')!;
+    const media=viewer.querySelector('#media')!;
+    viewer.onclose=()=>media.replaceChildren();
+    viewer.onclick=e=>{if(e.target===viewer) viewer.close()};
+    document.querySelectorAll<HTMLElement>('[data-preview],[data-zoom]').forEach(trigger=>{
+      trigger.onclick=e=>{
+        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+        e.preventDefault();
+        const pdf=trigger.dataset.preview;
+        const src=pdf||trigger.getAttribute('href')!;
+        const label=pdf?'CV · Manuel González Caballero':trigger.querySelector('img')!.alt;
+        viewer.querySelector('strong')!.textContent=label;
+        viewer.querySelector('a')!.href=src;
+        const item=document.createElement(pdf?'iframe':'img');
+        item.title=label;
+        if(item instanceof HTMLImageElement) item.alt=label;
+        item.src=src;
+        media.replaceChildren(item);
+        viewer.showModal();
+      };
+    });
+    const portrait=document.querySelector<HTMLElement>('.hero figure img');
+    if(portrait && matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+      portrait.onpointermove=e=>{
+        const box=portrait.getBoundingClientRect();
+        portrait.style.transform='perspective(900px) rotateY('+((e.clientX-box.left)/box.width*7-3.5)+'deg) rotateX('+(3.5-(e.clientY-box.top)/box.height*7)+'deg)';
+      };
+      portrait.onpointerleave=()=>portrait.style.transform='';
+    }
+  });
+</script>
+<style>
+  dialog { width:min(94vw,1150px); max-width:none; padding:0; border:0; background:var(--paper); color:var(--ink); border-radius:1rem; max-height:94dvh }
+  dialog::backdrop { background:#11170fe0; backdrop-filter:blur(8px) }
+  form { display:flex; align-items:center; gap:1rem; padding:.7rem 1rem }
+  a { margin-left:auto; font-size:.9rem }
+  button { font-size:1.6rem; color:inherit; border:0; background:none; cursor:pointer; padding:.3rem .6rem }
+  #media :global(img) { display:block; width:100%; max-height:76dvh; object-fit:contain; background:#1b2019 }
+  #media :global(iframe) { border:0; width:100%; height:76dvh; display:block }
+  :global(.hero figure img) { transition:transform .28s ease-out }
+</style>

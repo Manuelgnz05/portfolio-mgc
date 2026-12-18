@@ -2,6 +2,8 @@
 import { icons } from './icons';
 interface Props { name: string; items: string[] }
 const { name, items } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/,'') + (/\/en\/?$/.test(Astro.url.pathname)?'/en/':'/')+'projects/';
+const links:Record<string,string> = {'Java 8':'#experiencia',Angular:'#experiencia',PostgreSQL:'#experiencia',MongoDB:'#experiencia','Spring Boot':base+'palcole/',React:base+'palcole/',MySQL:base+'palcole/',Astro:base+'portfolio/',TypeScript:base+'portfolio/','GitHub Actions':base+'portfolio/'};
 const names: Record<string,string> = {
   'Java 8':'java', 'Spring Boot':'spring', 'SQL':'azuresqldatabase'
 };
@@ -12,7 +14,7 @@ function icon(item: string) {
 ---
 <div class="row">
   <h3>{name}</h3>
-  <ul class="tags">{items.map(item => <li><img width="21" height="21" loading="lazy" src={icon(item)} alt="" />{item}</li>)}</ul>
+  <ul class="tags">{items.map(item => <li><img width="21" height="21" loading="lazy" src={icon(item)} alt="" />{links[item]?<a href={links[item]}>{item} ↗</a>:item}</li>)}</ul>
 </div>
 <style>
   .tags li { display: flex; align-items: center; gap: .55rem; padding: .5rem .75rem }

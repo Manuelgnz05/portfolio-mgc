@@ -53,3 +53,9 @@ En las variables de GitHub Actions se pueden configurar dos valores públicos op
 El flujo instala dependencias, compila Astro y ejecuta tests/portfolio.mjs en Chrome. Compara los dos idiomas a seis anchos, genera capturas, valida la navegación, la demo y la selección de proyectos y ejecuta Lighthouse en ambas portadas. Los informes quedan disponibles en el artefacto portfolio-reports durante 14 días. El despliegue requiere que el trabajo de compilación termine correctamente.
 
 El sitemap está en /portfolio-mgc/sitemap.xml. El robots.txt de este proyecto se publica bajo /portfolio-mgc/. Para que sea la política de rastreo del host tendría que servirse en la raíz del dominio.
+
+## Casos de estudio
+
+Cada idioma incluye páginas de PalCole, Portfolio MGC y el TFG en `projects/{palcole,portfolio,tfg}/`. El TFG está en diseño. La página presenta la distribución de datos y la secuencia de una petición. Los datos de la demo de PalCole solo duran mientras la ventana permanece abierta.
+
+Ejecuta `npm run dev -- --background` o `npm run build` con conexión a Internet. El paso previo genera fotos adaptadas y portadas sociales con Sharp y descarga los dos CV públicos del perfil. GitHub Actions añade las capturas y las métricas de Lighthouse. Las pruebas bloquean el despliegue ante enlaces internos rotos y avisan de respuestas externas que requieren revisión.

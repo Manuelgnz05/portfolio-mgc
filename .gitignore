@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Generated media
+public/manuel-*.webp
+public/share-*.jpg
+public/CV-*.pdf

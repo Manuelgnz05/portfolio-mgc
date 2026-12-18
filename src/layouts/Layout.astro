@@ -1,19 +1,23 @@
 ---
-const en = /\/en\/?$/.test(Astro.url.pathname);
+import Viewer from '../components/Viewer.astro';
+import { ClientRouter } from "astro:transitions";
+const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const analytics = import.meta.env.PUBLIC_GOATCOUNTER_SITE;
-const { missing = false } = Astro.props;
+const { missing = false, project, summary, slug } = Astro.props;
 const home = new URL(base+'/', Astro.site);
-const title = missing ? '404 · MGC' : 'Manuel González Caballero · '+(en?'Full-stack developer':'Desarrollador full stack')+' | Java · Spring Boot';
-const description = en
+const title = project ? project + ' · Manuel González Caballero' : missing ? '404 · MGC' : 'Manuel González Caballero · '+(en?'Full-stack developer':'Desarrollador full stack')+' | Java · Spring Boot';
+const description = summary ?? (en
   ? 'Full-stack developer in Seville. Explore my Java and Spring Boot projects, work at NTT DATA and contribution to PalCole.'
-  : 'Desarrollador full stack en Sevilla. Conoce mis proyectos con Java y Spring Boot, mi experiencia en NTT DATA y mi aportación a PalCole.';
-const image = new URL('portfolio-'+(en?'en':'es')+'.png',home);
-const canonical = new URL(en?'en/':'',home);
+  : 'Desarrollador full stack en Sevilla. Conoce mis proyectos con Java y Spring Boot, mi experiencia en NTT DATA y mi aportación a PalCole.');
+const route = slug ? 'projects/'+slug+'/' : '';
+const image = new URL('share-'+(slug || 'mgc')+'-'+(en?'en':'es')+'.jpg',home);
+const canonical = new URL((en?'en/':'')+route,home);
 ---
 <!doctype html>
 <html lang={en?'en':'es'}>
   <head>
+    <ClientRouter fallback="swap" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
@@ -22,24 +26,28 @@ const canonical = new URL(en?'en/':'',home);
     <title>{title}</title>
     {missing ? <meta name="robots" content="noindex" /> : <>
       <link rel="canonical" href={canonical} />
-      <link rel="alternate" hreflang="es" href={home} />
-      <link rel="alternate" hreflang="en" href={new URL('en/',home)} />
-      <link rel="alternate" hreflang="x-default" href={home} />
+      <link rel="alternate" hreflang="es" href={new URL(route,home)} />
+      <link rel="alternate" hreflang="en" href={new URL('en/'+route,home)} />
+      <link rel="alternate" hreflang="x-default" href={new URL(route,home)} />
       <meta property="og:type" content="website" />
       <meta property="og:locale" content={en?'en_GB':'es_ES'} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonical.href} />
       <meta property="og:image" content={image.href} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:site_name" content="MGC · Manuel González Caballero" />
+      <meta name="twitter:image" content={image.href} />
       <meta property="og:image:alt" content={title} />
       <meta name="twitter:card" content="summary_large_image" />
       <script type="application/ld+json" set:html={JSON.stringify({
         '@context':'https://schema.org','@type':'Person',name:'Manuel González Caballero',
-        jobTitle:en?'Full-stack developer':'Desarrollador full stack',url:canonical.href,
+        jobTitle:en?'Full-stack developer':'Desarrollador full stack',url:home.href,
         image:new URL('manuel.webp',home).href, sameAs:['https://github.com/Manuelgnz05','https://www.linkedin.com/in/manuel-gonz%C3%A1lez-caballero/']
       })} />
     </>}
-    <script is:inline>
+    <script is:inline data-astro-rerun>
       try {
         const saved = localStorage.getItem('theme');
         if (saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches))
@@ -50,7 +58,13 @@ const canonical = new URL(en?'en/':'',home);
   <body>
     <a class="skip" href="#content">{en?'Skip to content':'Saltar al contenido'}</a>
     <slot />
+    <Viewer />
     <script>
+      document.addEventListener('astro:before-swap', event => {
+        const next = (event as Event & {newDocument:Document}).newDocument;
+        next.documentElement.dataset.theme = document.documentElement.dataset.theme || 'light';
+      });
+      document.addEventListener('astro:page-load', () => {
       if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
         const observer = new IntersectionObserver(entries => {
           for (const entry of entries) if (entry.isIntersecting) {
@@ -59,7 +73,9 @@ const canonical = new URL(en?'en/':'',home);
           }
         });
         document.querySelectorAll('section:not(#inicio)').forEach(section => observer.observe(section));
+        document.addEventListener('astro:before-swap',()=>observer.disconnect(),{once:true});
       }
+      });
     </script>
     {!missing && analytics && /^[a-z0-9-]+$/.test(analytics) &&
       <script is:inline data-site={analytics}>
@@ -68,6 +84,11 @@ const canonical = new URL(en?'en/':'',home);
           tracker.src = 'https://gc.zgo.at/count.js';
           tracker.dataset.goatcounter = 'https://'+document.currentScript.dataset.site+'.goatcounter.com/count';
           tracker.async = true;
+          window.goatcounter = {no_onload:true};
+          document.addEventListener('astro:page-load',()=>{
+            if(window.goatcounter?.count) window.goatcounter.count({path:location.pathname});
+          });
+          tracker.onload=()=>window.goatcounter?.count?.({path:location.pathname});
           document.head.append(tracker);
         }
       </script>}
@@ -76,7 +97,7 @@ const canonical = new URL(en?'en/':'',home);
 
 <style is:global>
   @media(prefers-reduced-motion:no-preference) {
-    @view-transition { navigation: auto }
+    :root { view-transition-name:root }
     ::view-transition-old(root),::view-transition-new(root) { animation-duration:.24s }
     body,header,section,.button,button { transition:background-color .22s,color .22s,border-color .22s }
   }

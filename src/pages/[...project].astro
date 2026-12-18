@@ -1,0 +1,119 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Demo from '../components/Demo.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import Architecture from '../components/Architecture.astro';
+import data from '../data/proyectos.json';
+export function getStaticPaths() {
+  return ['palcole','portfolio','tfg'].flatMap(slug => [false,true].map(en => ({
+    params:{project:(en?'en/':'')+'projects/'+slug}, props:{slug,en}
+  })));
+}
+const {slug,en} = Astro.props;
+const t = (es:string, english:string) => en ? english : es;
+const base = import.meta.env.BASE_URL.replace(/\/$/,'');
+const home = base+(en?'/en/':'/');
+const pal = slug==='palcole', tfg = slug==='tfg';
+const title = pal?'PalCole':tfg?t('Catálogo de APIs por suscripción','Subscription API marketplace'):'Portfolio MGC';
+const summary = pal?t('Cómo dos estudiantes diseñamos un mercado de material escolar en el que reservar y recibir son pasos distintos.','How two students designed a school marketplace where reserving an item and receiving it are separate steps.'):
+  tfg?t('Estoy diseñando una plataforma para comparar APIs de distintos proveedores, contratar un plan y consultar el consumo.','I’m designing a platform to compare APIs from different providers, subscribe to a plan and monitor usage.'):
+  t('Cómo construí una web bilingüe que mantiene la composición al cambiar de idioma y se comprueba antes de cada publicación.','How I built a bilingual website that keeps its layout across languages and runs checks before every release.');
+const steps = pal ? [
+  [t('Reserva','Reservation'),t('Implementé la compra en Spring Boot y trabajé en la confirmación en Astro. El comprador revisa el precio y propone un lugar y una fecha por chat. El pago se hace en mano.','I implemented the purchase flow in Spring Boot and worked on the Astro checkout. The buyer checks the price and suggests a meeting time and place in chat. Payment is in cash.')],
+  [t('Entrega','Handover'),t('La reserva impide que otra persona compre el artículo. Cuando el comprador confirma que lo ha recibido, se completa la operación y se habilita la valoración.','The reservation prevents another buyer from purchasing the item. When the buyer confirms receipt, the transaction is completed and reviews become available.')],
+  [t('Aprendizaje','Lesson'),t('Probé el orden de las acciones además del resultado. Ocultar un botón no basta para proteger una operación en la API.','I tested the order of actions as well as the outcome. Hiding a button cannot enforce a rule in the API.')]
+] : tfg ? [
+  [t('Diseño actual','Current design'),t('He definido los casos de uso, los límites entre servicios y los escenarios de prueba. Cada servicio gestiona sus datos y se comunica por contratos o eventos.','I have mapped use cases, service boundaries and test scenarios. Each service owns its data and communicates through contracts or events.')],
+  [t('Siguiente paso','Next step'),t('Conectar el catálogo, las claves y los planes. Una clave revocada debe devolver 401 sin llamar al proveedor. Una cuota agotada debe devolver 429.','Connect the catalogue, keys and plans. A revoked key must return 401 without contacting the provider. An exhausted quota must return 429.')],
+  [t('Validación prevista','Planned validation'),t('Probar solicitudes simultáneas, reintentos de cobro y aislamiento de datos. Core no debe poder consultar la base de Usuarios.','Test concurrent requests, payment retries and data isolation. Core must not be able to query the Users database.')]
+] : [
+  [t('Diseño bilingüe','Bilingual design'),t('Creé componentes Astro que reservan espacio para la traducción más larga. Solo se lee el idioma seleccionado. Así evito que los botones cambien de posición.','I built Astro components that reserve room for the longer translation. Only the active language is read, keeping controls in place.')],
+  [t('Pruebas visuales','Visual testing'),t('Playwright compara seis anchos entre 360 y 1440 píxeles. Si la posición o el tamaño de las secciones difieren más de dos píxeles, se detiene el despliegue.','Playwright compares six widths from 360 to 1440 pixels. Deployment stops if section positions or dimensions differ by more than two pixels.')],
+  [t('Aprendizaje','Lesson'),t('Separar los datos del diseño me permite actualizar un proyecto sin duplicar la página. Las pruebas detectan enlaces internos rotos y cambios de navegación.','Separating content from layout lets me update a project without duplicating a page. Tests catch broken internal links and navigation changes.')]
+];
+const stores = [['Core','PostgreSQL · core'],[t('Usuarios','Users'),'PostgreSQL · usuarios'],['Pricing','MySQL'],[t('Facturador','Billing'),'MongoDB'],['Chat','Cassandra'],[t('Auditoría','Audit'),'Elasticsearch'],['Gateway','Redis']];
+const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
+---
+<Layout project={title} summary={summary} slug={slug}>
+  <header class="wrap">
+    <a href={home+'#proyectos'}>← {t('Proyectos','Projects')}</a>
+    <a class="lang" hreflang={en?'es':'en'} href={base+(en?'/':'/en/')+'projects/'+slug+'/'}>{en?'ES':'EN'}</a>
+    <ThemeToggle />
+  </header>
+  <main id="content" class="wrap">
+    <p class="label">MGC / {tfg?t('TFG · En diseño','Final project · Design phase'):pal?t('Trabajo en equipo','Team project'):t('Proyecto personal','Personal project')}</p>
+    <h1>{title}</h1>
+    <p class="lead">{summary}</p>
+    {pal && <Demo />}
+    {tfg ? <>
+      <h2>{t('Una base por servicio','One database per service')}</h2>
+      <p>{t('Core y Usuarios usan dos instancias distintas de PostgreSQL, cada una con sus propias credenciales. Las referencias entre servicios son identificadores externos.','Core and Users use separate PostgreSQL instances with independent credentials. Services reference each other using external identifiers.')}</p>
+      <dl>{stores.map(([name,db])=><div><dt>{name}</dt><dd>{db}</dd></div>)}</dl>
+      <div class="diagram">
+        <h3>{t('Recorrido de una petición','Request flow')}</h3>
+        <Architecture nodes={[
+          ['Gateway','Comprueba el acceso y dirige la petición.','Checks access and routes the request.'],
+          ['Core','Valida la clave y la suscripción.','Validates the key and subscription.'],
+          ['Pricing','Reserva cuota de forma atómica antes de llamar a la API externa.','Reserves quota atomically before calling the external API.']
+        ]}/>
+      </div>
+      <h2>{t('De la petición a la respuesta','From request to response')}</h2>
+      <ol class="sequence">
+        {[
+          ['01 · Gateway',t('Recibe la petición del cliente y la dirige a Core.','Routes the client request to Core.')],
+          ['02 · Core',t('Verifica la clave y la suscripción. Si la clave está revocada, responde con 401.','Checks the key and subscription. A revoked key returns 401.')],
+          ['03 · Pricing',t('Reserva una unidad de cuota o devuelve 429 si se ha agotado.','Reserves one unit or returns 429 if the quota is exhausted.')],
+          ['04 · API',t('Core consulta al proveedor solo si se ha autorizado el consumo.','Core calls the provider only after usage has been authorised.')],
+          ['05 · Kafka',t('Un evento permite a Auditoría registrar el resultado sin leer la base de Core.','An event lets Audit record the result without reading the Core database.')]
+        ].map(([label,body])=><li><b>{label}</b><p>{body}</p></li>)}
+      </ol>
+    </> : <a class="preview" data-zoom href={shot}><img src={shot} alt={title} width="1200" height="730"/></a>}
+    {slug==='portfolio' && <section id="metrics" data-url={base+'/metrics.json'}>
+      <h2>Lighthouse</h2>
+      <p>{t('Portada en español · Medición de laboratorio en GitHub Actions.','English homepage · Lab measurement in GitHub Actions.')}</p>
+      <dl>{['Performance','Accessibility','Best practices','SEO'].map((name,i)=><div><dt>{t(['Rendimiento','Accesibilidad','Buenas prácticas','SEO'][i],name)}</dt><dd>—</dd></div>)}</dl>
+      <a href="https://github.com/Manuelgnz05/portfolio-mgc/actions">{t('Consultar las pruebas','View test runs')} ↗</a>
+    </section>}
+    <h2>{tfg?t('Hoja de ruta','Roadmap'):t('Decisiones técnicas','Technical decisions')}</h2>
+    {steps.map(([name,body],i)=><article><h3><span>0{i+1}</span> {name}</h3><p>{body}</p></article>)}
+    <footer>
+      {tfg?<a href="https://github.com/Manuelgnz05/documentos-TFG">{t('Propuesta','Proposal')} ↗</a>:data[pal?0:1].links.map((link,i)=><a href={link.url}>{en?(pal?['Backend','Web','Admin'][i]:'Source code'):link.label} ↗</a>)}
+      <a href={home+'#contacto'}>{t('Contacto','Contact')} →</a>
+    </footer>
+  </main>
+</Layout>
+<script>
+  document.addEventListener('astro:page-load', async ()=>{
+    const panel=document.querySelector<HTMLElement>('#metrics');
+    if (!panel) return;
+    try {
+      const report=await (await fetch(panel.dataset.url!)).json();
+      const scores=report[document.documentElement.lang];
+      panel.querySelectorAll('dd').forEach((el,i)=>el.textContent=scores[i]+' / 100');
+    } catch { panel.querySelector('dl')!.hidden=true; }
+  });
+</script>
+<style>
+  header,footer { display:flex; gap:1.4rem; align-items:center; padding:1.4rem 0; border-bottom:1px solid var(--rule) }
+  .lang { margin-left:auto }
+  main { max-width:900px; padding-block:clamp(3rem,7vw,6rem) }
+  h1 { font-size:clamp(2.6rem,7vw,5.6rem); max-width:19ch }
+  h2 { font-size:clamp(2rem,4vw,3rem); margin:3.4rem 0 1.2rem }
+  .lead { font-size:clamp(1.1rem,1.8vw,1.35rem); margin:1.3rem 0 2rem }
+  article { display:grid; grid-template-columns:1fr 1.6fr; gap:1rem; border-top:1px solid var(--rule); padding:2rem 0 }
+  span { font:1rem var(--mono); color:var(--olive) }
+  dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); gap:.7rem; margin-block:1.6rem }
+  dl div { background:var(--tint); padding:1rem; border-radius:.7rem }
+  dd { margin:0; font: .9rem var(--mono); color:var(--olive) }
+  #metrics dd { font:2rem var(--serif) }
+  .sequence { list-style:none; margin:0; padding:0 0 0 1rem }
+  .sequence li { position:relative; border-left:1px solid var(--rule); padding:0 0 1.4rem 1.6rem }
+  .sequence li::before { content:''; position:absolute; left:-.4rem; top:.4rem; border-radius:50%; width:.75rem; height:.75rem; background:var(--olive) }
+  .sequence b { color:var(--olive); font:1rem var(--mono) }
+  .diagram { border-radius:1rem; padding:1.3rem; background:var(--night); color:white }
+  .diagram :global(p) { color:var(--sage) }
+  .preview img { width:100%; height:auto; border-radius:1rem; display:block; margin-top:2rem; cursor:zoom-in }
+  footer { flex-wrap:wrap; border-top:1px solid var(--rule) }
+  footer a, #metrics a { color:var(--olive); font-weight:600 }
+  @media(max-width:700px){ article { grid-template-columns:1fr } }
+</style>
