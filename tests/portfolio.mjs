@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { mkdir, copyFile } from 'node:fs/promises';
+
+const root = 'http://127.0.0.1:8765/portfolio-mgc/';
+const browser = await chromium.launch({channel:'chrome'});
+const endpoints = ['','en/'];
+const errors = [];
+const sample = [
+  {name:'coursework',topics:[]},
+  {name:'demo-project',topics:['portfolio']},
+  {name:'private-project',private:true,topics:['portfolio']}
+];
+
+async function open(width, path) {
+  const page = await browser.newPage({
+    viewport:{width,height:width < 700 ? 844 : 730},
+    reducedMotion:'reduce',colorScheme:'light'
+  });
+  page.setDefaultTimeout(12000);
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('https://api.github.com/**',r=>r.fulfill({json:sample}));
+  await page.route('https://gc.zgo.at/**',r=>r.abort());
+  await page.goto(root+path);
+  await page.locator('#repos li').first().waitFor();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.querySelectorAll('header img, #inicio img')].map(img=>img.decode()));
+  });
+  return page;
+}
+
+async function capture(page,file,element=page) {
+  await element.screenshot({path:'dist/'+file, animations:'disabled'});
+  await copyFile('dist/'+file,'.preview/portfolio-mgc/'+file);
+}
+
+try {
+  await mkdir('reports',{recursive:true});
+  for (const path of endpoints) {
+    const lang = path?'en':'es';
+    const page = await open(1200,path);
+    await capture(page,'portfolio-'+lang+'.png');
+    assert.equal(await page.locator('html').getAttribute('lang'),lang);
+    assert.ok((await page.locator('#inicio a[href$=".pdf"]').getAttribute('href')).endsWith('CV-'+lang.toUpperCase()+'.pdf'));
+    assert.equal(await page.locator('#repos li').count(),1);
+    await page.locator('#try-palcole').click();
+    const modal = page.locator('#palcole');
+    await modal.waitFor();
+    await capture(page,'demo-'+lang+'.png',modal);
+    assert.ok(await modal.locator('#rate').isHidden());
+    await modal.locator('select').selectOption({index:1});
+    await modal.locator('#reserve button').click();
+    await modal.locator('#receive').click();
+    await modal.locator('input[value="5"]').check();
+    await modal.locator('#rate button').click();
+    assert.equal(await modal.locator('#score').textContent(),'5');
+    await modal.locator('#restart').click();
+    assert.ok(await modal.locator('#reserve').isVisible());
+    await page.keyboard.press('Escape');
+    await page.locator('#theme').click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    await page.locator('#theme').click();
+    for (const gallery of await page.locator('.gallery').all()) {
+      await gallery.locator('button').last().click();
+      assert.equal(await gallery.locator('span').textContent(),'2 / 2');
+      await gallery.locator('button').first().click();
+    }
+    await page.locator('#proyectos details summary').first().click();
+    const node = page.locator('.architecture button').nth(1);
+    await node.click();
+    assert.equal(await node.getAttribute('aria-pressed'),'true');
+    assert.ok(await page.locator('#message').evaluate(form=>!form.checkValidity()));
+    await page.close();
+    const mobile = await open(390,path);
+    await capture(mobile,'mobile-'+lang+'.png');
+    await mobile.locator('#open').click();
+    await mobile.locator('nav a').first().click();
+    assert.equal(await mobile.locator('#open').getAttribute('aria-expanded'),'false');
+    await mobile.close();
+  }
+
+  for (const width of [360,390,768,1024,1280,1440]) {
+    const layouts = [];
+    for (const path of endpoints) {
+      const page = await open(width,path);
+      const positions = await page.evaluate(async () => {
+        await Promise.all([...document.images].map(img=>{img.loading='eager';return img.decode()}));
+        return {
+          overflow:document.documentElement.scrollWidth > innerWidth,
+          boxes:[...document.querySelectorAll('main section, #inicio figure, .cards article')].map(el=>{
+            const b=el.getBoundingClientRect();
+            return [b.top,b.left,b.width,b.height].map(Math.round);
+          })
+        };
+      });
+      assert.equal(positions.overflow,false,'Horizontal overflow at '+width);
+      layouts.push(positions.boxes);
+      await page.screenshot({path:'reports/'+width+'-'+(path?'en':'es')+'.png',fullPage:true});
+      await page.close();
+    }
+    for (const [i,box] of layouts[0].entries()) {
+      const delta = Math.max(...box.map((n,j)=>Math.abs(n-layouts[1][i][j])));
+      assert.ok(delta<=2,'Layout mismatch at '+width+'px, box '+i+' differs by '+delta+'px');
+    }
+  }
+  assert.deepEqual(errors,[]);
+  console.log('ES/EN, mobile menu, carousel, purchase, diagrams, form, theme and project filters passed');
+} finally { await browser.close(); }
