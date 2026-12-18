@@ -37,11 +37,17 @@ try {
     assert.equal(await page.locator('html').getAttribute('lang'),lang);
     assert.ok((await page.locator('#inicio a[href$=".pdf"]').getAttribute('href')).endsWith('CV-'+lang.toUpperCase()+'.pdf'));
     const projects = page.locator('#proyectos');
-    assert.deepEqual(await projects.locator('article > h3').allTextContents(), ['PalCole','Portfolio MGC']);
+    assert.deepEqual(await projects.locator('article > h3').allTextContents(), ['PalCole','Portfolio MGC',path?'Subscription API marketplace':'Catálogo de APIs por suscripción']);
     const links = await projects.locator('a[href*="github.com/"]').evaluateAll(nodes => nodes.map(a=>a.href));
-    assert.ok(links.length >= 4);
+    assert.ok(links.length >= 5);
+    assert.ok(links.includes('https://github.com/Manuelgnz05/documentos-TFG'));
+    const tfg = projects.locator('#tfg');
+    await tfg.locator('summary').click();
+    await tfg.locator('.architecture button').nth(1).click();
+    assert.ok(await tfg.locator('.architecture p').nth(1).isVisible());
+    await tfg.locator('summary').click();
     for (const link of links) {
-      assert.match(link, /^https:\/\/github\.com\/(Student-Pocket-Loop\/palcole-(astro|backend|react)|Manuelgnz05\/portfolio-mgc)(\/|$)/);
+      assert.match(link, /^https:\/\/github\.com\/(Student-Pocket-Loop\/palcole-(astro|backend|react)|Manuelgnz05\/(portfolio-mgc|documentos-TFG))(\/|$)/);
     }
     await page.locator('#try-palcole').click();
     const modal = page.locator('#palcole');
