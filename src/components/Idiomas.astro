@@ -1,9 +1,11 @@
 ---
 import languages from '../data/idiomas.json';
 import Idioma from './Idioma.astro';
+const en = /\/en\/?$/.test(Astro.url.pathname);
+const rows = en ? [{language:'Spanish',level:'Native'}, {language:'English',level:'Intermediate'}] : languages;
 ---
 <section class="block" id="idiomas">
-  <p class="label">05 / Comunicación</p>
-  <h2>Idiomas</h2>
-  <dl>{languages.map(language => <Idioma {...language} />)}</dl>
+  <p class="label">05 / {en?'Communication':'Comunicación'}</p>
+  <h2>{en?'Languages':'Idiomas'}</h2>
+  <dl>{rows.map(language => <Idioma {...language} />)}</dl>
 </section>

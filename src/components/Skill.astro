@@ -1,8 +1,20 @@
 ---
+import { icons } from './icons';
 interface Props { name: string; items: string[] }
 const { name, items } = Astro.props;
+const names: Record<string,string> = {
+  'Java 8':'java', 'Spring Boot':'spring', 'SQL':'azuresqldatabase'
+};
+function icon(item: string) {
+  const name = names[item] ?? item.toLowerCase().replaceAll(' ', '');
+  return 'data:image/svg+xml;base64,' + icons[name];
+}
 ---
 <div class="row">
   <h3>{name}</h3>
-  <ul class="tags">{items.map(item => <li>{item}</li>)}</ul>
+  <ul class="tags">{items.map(item => <li><img width="21" height="21" loading="lazy" src={icon(item)} alt="" />{item}</li>)}</ul>
 </div>
+<style>
+  .tags li { display: flex; align-items: center; gap: .55rem; padding: .5rem .75rem }
+  img { background: #f7f7f2; box-sizing: content-box; padding: 3px; border-radius: .35rem }
+</style>

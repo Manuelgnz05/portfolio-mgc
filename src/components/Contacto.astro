@@ -1,17 +1,37 @@
 ---
+const en = /\/en\/?$/.test(Astro.url.pathname);
 const email = 'manuelgonzalezcaballero05@gmail.com';
 ---
 <section class="block" id="contacto">
   <div class="wrap">
-    <p class="label">06 / Contacto</p>
-    <h2>¿Hablamos?</h2>
+    <p class="label">06 / {en?'Contact':'Contacto'}</p>
+    <h2>{en?'Let’s talk':'¿Hablamos?'}</h2>
     <a href={'mailto:' + email}>{email} ↗</a>
-    <p>Sevilla, España · Permiso B y vehículo propio</p>
+    <button hidden type="button" id="copy" data-email={email}>{en?'Copy email':'Copiar correo'}</button>
+    <span role="status" id="feedback"></span>
+    <p>{en?'Seville, Spain · Driving licence and own car':'Sevilla, España · Permiso B y vehículo propio'}</p>
   </div>
 </section>
+<script>
+  const copy = document.querySelector<HTMLButtonElement>('#copy')!;
+  const feedback = document.querySelector('#feedback')!;
+  const en = document.documentElement.lang === 'en';
+  if (navigator.clipboard) copy.hidden = false;
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.email!);
+      feedback.textContent = en ? 'Copied!' : '¡Copiado!';
+    } catch {
+      feedback.textContent = en ? 'Select the email to copy it manually.' : 'Selecciona el correo para copiarlo manualmente.';
+    }
+  };
+</script>
 <style>
+  button { margin: .75rem; background: var(--paper); border: 1px solid var(--rule); border-radius: 2rem; padding: .6rem 1rem; color: var(--ink); cursor: pointer; font: inherit }
+  button:hover { border-color: var(--olive) }
+  @media(max-width: 650px) { button:not([hidden]) { display: block; margin-left: 0 } }
   section { background: var(--tint) }
   h2 { font-size: clamp(3.2rem,8vw,6rem); margin-bottom: 1.2rem }
   a { font-size: clamp(1rem,3vw,1.8rem); overflow-wrap: anywhere }
-  a + p { margin-top: 1.5rem }
+  span + p { margin-top: 1.5rem }
 </style>

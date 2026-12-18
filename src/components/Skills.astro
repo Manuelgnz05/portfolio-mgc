@@ -1,10 +1,12 @@
 ---
 import skills from '../data/skills.json';
 import Skill from './Skill.astro';
+const en = /\/en\/?$/.test(Astro.url.pathname);
+const rows = en ? skills.map(skill => ({...skill, name: skill.name === 'Datos' ? 'Data' : skill.name === 'Herramientas' ? 'Tools' : skill.name})) : skills;
 ---
 <section class="wrap" id="skills">
-  <p class="label">03 / Desarrollo web</p>
-  <h2>Tecnologías</h2>
-  {skills.map(skill => <Skill {...skill} />)}
+  <p class="label">03 / {en?'Web development':'Desarrollo web'}</p>
+  <h2>{en?'Tech stack':'Tecnologías'}</h2>
+  {rows.map(skill => <Skill {...skill} />)}
 </section>
 <style>section { padding-bottom: 4rem }</style>

@@ -3,20 +3,42 @@ interface Props {
   project: { title: string; description: string; technologies: string[]; links: { label: string; url: string }[] };
 }
 const { project } = Astro.props;
+const en = /\/en\/?$/.test(Astro.url.pathname);
+const palcole = project.title === 'PalCole';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const preview = palcole ? base+'/palcole.webp' : 'https://manuelgnz05.github.io/portfolio-mgc/portfolio-'+(en?'en':'es')+'.png';
+const labels: Record<string,string> = {'Código fuente':'Source code','Panel de administración':'Admin panel','Web':'Storefront'};
+const description = en ? (palcole
+  ? 'A classmate and I built a marketplace for school supplies. Buyers reserve an item, confirm receipt and can then review the seller.'
+  : 'I built this bilingual Astro portfolio with light and dark themes. It selects projects from GitHub and caches them for an hour.') : project.description;
 ---
 <article>
-  <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
-    <path d="M2 19V5a1 1 0 0 1 1-1h6l2 3h10a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1Z"/>
-    <path d="M2 10h20"/>
-  </svg>
+  <a class="preview" href={preview}>
+    <img src={preview} alt={(en?'View screenshot of ':'Ampliar captura de ')+project.title} loading="lazy" width="1120" height="700" />
+  </a>
   <h3>{project.title}</h3>
-  <p>{project.description}</p>
+  <p>{description}</p>
+  {palcole && <details>
+    <summary>{en?'My contribution and architecture':'Mi aportación y arquitectura'}</summary>
+    <p>{en?'I implemented and tested the purchase flow in the API and worked on the confirmation page in Astro. A buyer can only review the seller after confirming receipt.':'Implementé y probé el flujo de compra en la API y trabajé en la pantalla de confirmación en Astro. El comprador solo puede valorar al vendedor después de confirmar la recepción.'}</p>
+    <p>{en?'The Astro storefront and React admin panel use a Spring Boot REST API. JWT authenticates requests and MySQL stores reservations and reviews.':'La tienda en Astro y el panel de React consumen una API REST de Spring Boot. La API autentica las peticiones con JWT y guarda las reservas y reseñas en MySQL.'}</p>
+    <a href="https://github.com/Student-Pocket-Loop/palcole-backend/commit/14bfd0ca90dcf0448dc6e9176e3454e39aa2e1da">{en?'View my purchase flow code':'Ver mi código de compra'} ↗</a>
+  </details>}
   <ul class="tags">{project.technologies.map(item => <li>{item}</li>)}</ul>
-  <div>{project.links.map(link => <a href={link.url}>{link.label} ↗</a>)}</div>
+  <div>{project.links.map(link => <a href={link.url}>{en ? labels[link.label] ?? link.label : link.label} ↗</a>)}</div>
 </article>
 <style>
   article { display: flex; flex-direction: column; border: 1px solid #525b4b; border-radius: 1rem; padding: clamp(1.4rem,3vw,2.4rem); background: #2b3228 }
-  svg, a { color: var(--sage) }
+  details { margin-bottom: 1.45rem }
+  details p { margin: .8rem 0 }
+  summary { cursor: pointer; color: var(--sage); font-weight: 600 }
+  .preview { overflow: hidden; border-radius: .65rem; background: var(--paper) }
+  img { display: block; width: 100%; height: auto; object-fit: cover; object-position: top; aspect-ratio: 1.65 }
+  @media(prefers-reduced-motion:no-preference) {
+    img { transition: transform .35s }
+    .preview:hover img { transform: scale(1.035) }
+  }
+  a { color: var(--sage) }
   h3 { margin: 1.3rem 0 1rem; font-size: 2.25rem }
   p { color: #d3d9ce; margin-bottom: 1.6rem }
   ul { margin-top: auto }
