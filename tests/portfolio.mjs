@@ -6,11 +6,6 @@ const root = 'http://127.0.0.1:8765/portfolio-mgc/';
 const browser = await chromium.launch({channel:'chrome'});
 const endpoints = ['','en/'];
 const errors = [];
-const sample = [
-  {name:'coursework',topics:[]},
-  {name:'demo-project',topics:['portfolio']},
-  {name:'private-project',private:true,topics:['portfolio']}
-];
 
 async function open(width, path) {
   const page = await browser.newPage({
@@ -19,10 +14,8 @@ async function open(width, path) {
   });
   page.setDefaultTimeout(12000);
   page.on('pageerror', e => errors.push(e.message));
-  await page.route('**/portfolio-mgc/repos.json',r=>r.fulfill({json:sample}));
   await page.route('https://gc.zgo.at/**',r=>r.abort());
   await page.goto(root+path);
-  await page.locator('#repos li').first().waitFor();
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all([...document.querySelectorAll('header img, #inicio img')].map(img=>img.decode()));
@@ -43,7 +36,13 @@ try {
     await capture(page,'portfolio-'+lang+'.png');
     assert.equal(await page.locator('html').getAttribute('lang'),lang);
     assert.ok((await page.locator('#inicio a[href$=".pdf"]').getAttribute('href')).endsWith('CV-'+lang.toUpperCase()+'.pdf'));
-    assert.equal(await page.locator('#repos li').count(),1);
+    const projects = page.locator('#proyectos');
+    assert.deepEqual(await projects.locator('article > h3').allTextContents(), ['PalCole','Portfolio MGC']);
+    const links = await projects.locator('a[href*="github.com/"]').evaluateAll(nodes => nodes.map(a=>a.href));
+    assert.ok(links.length >= 4);
+    for (const link of links) {
+      assert.match(link, /^https:\/\/github\.com\/(Student-Pocket-Loop\/palcole-(astro|backend|react)|Manuelgnz05\/portfolio-mgc)(\/|$)/);
+    }
     await page.locator('#try-palcole').click();
     const modal = page.locator('#palcole');
     await modal.waitFor();
@@ -129,5 +128,5 @@ try {
     }
   }
   assert.deepEqual(errors,[]);
-  console.log('ES/EN, mobile menu, carousel, purchase, diagrams, form, theme and project filters passed');
+  console.log('ES/EN, mobile menu, carousel, purchase, diagrams, form, theme and project selection passed');
 } finally { await browser.close(); }
