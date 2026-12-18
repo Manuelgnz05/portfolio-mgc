@@ -30,7 +30,7 @@ npm run preview
 
 ## Proyectos
 
-La web muestra únicamente PalCole y Portfolio MGC. Los datos se mantienen en `src/data/proyectos.json`. Las pruebas comprueban los dos títulos y los enlaces permitidos en ambos idiomas antes de publicar.
+La web muestra PalCole, Portfolio MGC y el TFG de APIs por suscripción en fase de diseño. Las fichas de PalCole y MGC se mantienen en `src/data/proyectos.json`. El TFG tiene un bloque propio en `src/components/Proyectos.astro` con su arquitectura propuesta y un enlace a la documentación. Las pruebas comprueban los tres títulos y los enlaces permitidos en ambos idiomas antes de publicar.
 
 La ruta `/en/` comparte la página y los componentes de la versión española. Playwright genera las capturas del portfolio y de la demo en Chrome durante el despliegue. Los iconos de tecnologías provienen de [Devicon](https://github.com/devicons/devicon) y se incluyen con su licencia MIT en `src/components/icons.ts`.
 
