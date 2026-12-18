@@ -19,7 +19,7 @@ async function open(width, path) {
   });
   page.setDefaultTimeout(12000);
   page.on('pageerror', e => errors.push(e.message));
-  await page.route('https://api.github.com/**',r=>r.fulfill({json:sample}));
+  await page.route('**/portfolio-mgc/repos.json',r=>r.fulfill({json:sample}));
   await page.route('https://gc.zgo.at/**',r=>r.abort());
   await page.goto(root+path);
   await page.locator('#repos li').first().waitFor();
