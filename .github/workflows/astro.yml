@@ -1,109 +1,77 @@
-# Sample workflow for building and deploying an Astro site to GitHub Pages
-#
-# To get started with Astro see: https://docs.astro.build/en/getting-started/
-#
-name: Deploy Astro site to Pages
-
+name: Test and deploy MGC
 on:
-  # Runs on pushes targeting the default branch
   push:
-    branches: ["main"]
-
-  # Allows you to run this workflow manually from the Actions tab
+    branches: [main]
   workflow_dispatch:
-
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: false
-
-env:
-  BUILD_PATH: "." # default value when not using subfolders
-  # BUILD_PATH: subfolder
 
 jobs:
   build:
-    name: Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Detect package manager
-        id: detect-package-manager
-        run: |
-          if [ -f "${{ github.workspace }}/yarn.lock" ]; then
-            echo "manager=yarn" >> $GITHUB_OUTPUT
-            echo "command=install" >> $GITHUB_OUTPUT
-            echo "runner=yarn" >> $GITHUB_OUTPUT
-            echo "lockfile=yarn.lock" >> $GITHUB_OUTPUT
-            exit 0
-          elif [ -f "${{ github.workspace }}/package.json" ]; then
-            echo "manager=npm" >> $GITHUB_OUTPUT
-            echo "command=ci" >> $GITHUB_OUTPUT
-            echo "runner=npx --no-install" >> $GITHUB_OUTPUT
-            echo "lockfile=package-lock.json" >> $GITHUB_OUTPUT
-            exit 0
-          else
-            echo "Unable to determine package manager"
-            exit 1
-          fi
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: "22"
-          cache: ${{ steps.detect-package-manager.outputs.manager }}
-          cache-dependency-path: ${{ env.BUILD_PATH }}/${{ steps.detect-package-manager.outputs.lockfile }}
-      - name: Setup Pages
-        id: pages
-        uses: actions/configure-pages@v5
-      - name: Install dependencies
-        run: ${{ steps.detect-package-manager.outputs.manager }} ${{ steps.detect-package-manager.outputs.command }}
-        working-directory: ${{ env.BUILD_PATH }}
-      - name: Build with Astro
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/configure-pages@v6
+      - run: npm ci
+      - name: Build portfolio
+        run: npm run build
+        env:
+          PUBLIC_CONTACT_URL: ${{ vars.PUBLIC_CONTACT_URL }}
+          PUBLIC_GOATCOUNTER_SITE: ${{ vars.PUBLIC_GOATCOUNTER_SITE }}
+      - name: Install audit tools
         run: |
-          ${{ steps.detect-package-manager.outputs.runner }} astro build \
-            --site "${{ steps.pages.outputs.origin }}" \
-            --base "${{ steps.pages.outputs.base_path }}"
-        working-directory: ${{ env.BUILD_PATH }}
-      - name: Capture the deployed layouts for project cards and social previews
-        if: hashFiles('src/pages/en.astro') != ''
+          npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund playwright@1.56.1 lighthouse@12.8.2
+          cp tests/portfolio.mjs "$RUNNER_TEMP/qa/"
+      - name: Playwright, previews and Lighthouse
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/preview/portfolio-mgc"
-          cp -R dist/. "$RUNNER_TEMP/preview/portfolio-mgc/"
-          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/preview" &
+          mkdir -p .preview/portfolio-mgc reports
+          cp -R dist/. .preview/portfolio-mgc/
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory .preview &
           server=$!
           trap 'kill "$server"' EXIT
           url=http://127.0.0.1:8765/portfolio-mgc/
           curl -fsS --retry 5 --retry-connrefused "$url" >/dev/null
+          node "$RUNNER_TEMP/qa/portfolio.mjs"
           for lang in es en; do
             page="$url"
             if [ "$lang" = en ]; then page="${url}en/"; fi
-            google-chrome --headless --disable-gpu --hide-scrollbars --window-size=1200,730 \
-              --user-data-dir="$RUNNER_TEMP/chrome-$lang" --virtual-time-budget=6000 \
-              --screenshot="$PWD/dist/portfolio-$lang.png" "$page"
-            test -s "dist/portfolio-$lang.png"
+            "$RUNNER_TEMP/qa/node_modules/.bin/lighthouse" "$page" --quiet \
+              --chrome-flags="--headless --disable-gpu" --output=html \
+              --output-path="$PWD/reports/lighthouse-$lang.html"
           done
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-artifact@v7
+        if: always()
         with:
-          path: ${{ env.BUILD_PATH }}/dist
+          name: portfolio-reports
+          path: reports/
+          retention-days: 14
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
 
   deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    needs: build
-    runs-on: ubuntu-latest
-    name: Deploy
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v5
