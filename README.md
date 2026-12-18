@@ -30,18 +30,7 @@ npm run preview
 
 ## Proyectos
 
-Los destacados se mantienen en `src/data/proyectos.json`. Esto permite incluir proyectos en equipo alojados en otras organizaciones y ofrecer varios enlaces por proyecto.
-
-~~~json
-{
-  "title": "Portfolio MGC",
-  "description": "Portfolio personal publicado en GitHub Pages.",
-  "technologies": ["Astro", "TypeScript", "CSS"],
-  "links": [{"label": "Código fuente", "url": "https://github.com/Manuelgnz05/portfolio-mgc"}]
-}
-~~~
-
-La sección de GitHub incluye los proyectos seleccionados en Proyectos.astro y los repositorios públicos con el tema `portfolio`. Añade ese tema en GitHub para destacar un proyecto nuevo. Se muestran hasta cuatro resultados ordenados por su último push. GitHub Actions publica la lista de repositorios públicos en cada despliegue y a las 05:21 y 17:21 UTC. En desarrollo se consulta la API directamente. La caché del navegador se renueva cada hora y, si la API falla, se conserva hasta 24 horas.
+La web muestra únicamente PalCole y Portfolio MGC. Los datos se mantienen en `src/data/proyectos.json`. Las pruebas comprueban los dos títulos y los enlaces permitidos en ambos idiomas antes de publicar.
 
 La ruta `/en/` comparte la página y los componentes de la versión española. Playwright genera las capturas del portfolio y de la demo en Chrome durante el despliegue. Los iconos de tecnologías provienen de [Devicon](https://github.com/devicons/devicon) y se incluyen con su licencia MIT en `src/components/icons.ts`.
 
@@ -51,7 +40,7 @@ Cada push a `main` ejecuta `.github/workflows/astro.yml` para compilar y publica
 
 ## Experiencia bilingüe
 
-Ambas rutas comparten los componentes Astro. Pair.astro reserva el espacio de la traducción más larga y muestra solo el idioma activo. La demo de PalCole se ejecuta en memoria con datos de ejemplo. No envía pedidos, reseñas ni pagos al backend. El catálogo de API aparece como propuesta de TFG.
+Ambas rutas comparten los componentes Astro. Pair.astro reserva el espacio de la traducción más larga y muestra solo el idioma activo. La demo de PalCole se ejecuta en memoria con datos de ejemplo. No envía pedidos, reseñas ni pagos al backend.
 
 ## Contacto y privacidad
 
@@ -61,6 +50,6 @@ En las variables de GitHub Actions se pueden configurar dos valores públicos op
 
 ## Pruebas y publicación
 
-El flujo instala dependencias, compila Astro y ejecuta tests/portfolio.mjs en Chrome. Compara los dos idiomas a seis anchos, genera capturas, valida la navegación, la demo y los filtros y ejecuta Lighthouse en ambas portadas. Los informes quedan disponibles en el artefacto portfolio-reports durante 14 días. El despliegue requiere que el trabajo de compilación termine correctamente.
+El flujo instala dependencias, compila Astro y ejecuta tests/portfolio.mjs en Chrome. Compara los dos idiomas a seis anchos, genera capturas, valida la navegación, la demo y la selección de proyectos y ejecuta Lighthouse en ambas portadas. Los informes quedan disponibles en el artefacto portfolio-reports durante 14 días. El despliegue requiere que el trabajo de compilación termine correctamente.
 
 El sitemap está en /portfolio-mgc/sitemap.xml. El robots.txt de este proyecto se publica bajo /portfolio-mgc/. Para que sea la política de rastreo del host tendría que servirse en la raíz del dominio.
