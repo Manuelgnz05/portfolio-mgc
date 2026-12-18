@@ -10,7 +10,7 @@ Portfolio personal desarrollado con Astro 7, TypeScript y CSS. La página reúne
 
 Usa Node.js 22.23.4 o superior y npm.
 
-```sh
+~~~sh
 npm ci
 npx astro dev --background
 npx astro dev status
@@ -18,7 +18,7 @@ npx astro dev logs
 npx astro dev stop
 npm run build
 npm run preview
-```
+~~~
 
 ## Estructura
 
@@ -32,19 +32,35 @@ npm run preview
 
 Los destacados se mantienen en `src/data/proyectos.json`. Esto permite incluir proyectos en equipo alojados en otras organizaciones y ofrecer varios enlaces por proyecto.
 
-```json
+~~~json
 {
   "title": "Portfolio MGC",
   "description": "Portfolio personal publicado en GitHub Pages.",
   "technologies": ["Astro", "TypeScript", "CSS"],
   "links": [{"label": "Código fuente", "url": "https://github.com/Manuelgnz05/portfolio-mgc"}]
 }
-```
+~~~
 
 La sección de GitHub incluye los proyectos seleccionados en Proyectos.astro y los repositorios públicos con el tema `portfolio`. Añade ese tema en GitHub para destacar un proyecto nuevo. Se muestran hasta cuatro resultados ordenados por su último push. La caché del navegador se renueva cada hora y, si la API falla, se conserva hasta 24 horas.
 
-La ruta `/en/` comparte la página y los componentes de la versión española. Las capturas del portfolio se generan durante el despliegue de Pages con Chrome. Los iconos de tecnologías provienen de [Devicon](https://github.com/devicons/devicon) y se incluyen con su licencia MIT en `src/components/icons.ts`.
+La ruta `/en/` comparte la página y los componentes de la versión española. Playwright genera las capturas del portfolio y de la demo en Chrome durante el despliegue. Los iconos de tecnologías provienen de [Devicon](https://github.com/devicons/devicon) y se incluyen con su licencia MIT en `src/components/icons.ts`.
 
 ## Despliegue
 
 Cada push a `main` ejecuta `.github/workflows/astro.yml` para compilar y publicar `dist/`. La ruta base es `/portfolio-mgc`. El botón del CV utiliza el archivo público `CV-ES.pdf` del repositorio de perfil. El contacto abre el cliente de correo del visitante.
+
+## Experiencia bilingüe
+
+Ambas rutas comparten los componentes Astro. Pair.astro reserva el espacio de la traducción más larga y muestra solo el idioma activo. La demo de PalCole se ejecuta en memoria con datos de ejemplo. No envía pedidos, reseñas ni pagos al backend. El catálogo de API aparece como propuesta de TFG.
+
+## Contacto y privacidad
+
+Sin configuración adicional, el formulario valida los campos y prepara un borrador en el cliente de correo. El visitante revisa el contenido antes de enviarlo. La web no registra visitas por defecto.
+
+En las variables de GitHub Actions se pueden configurar dos valores públicos opcionales. PUBLIC_CONTACT_URL admite la URL de un formulario de Formspree ya activado. El campo _gotcha funciona como trampa para bots. PUBLIC_GOATCOUNTER_SITE admite el identificador de un sitio de GoatCounter. No se carga el contador cuando el navegador indica Do Not Track o Global Privacy Control. No guardes secretos en variables PUBLIC_.
+
+## Pruebas y publicación
+
+El flujo instala dependencias, compila Astro y ejecuta tests/portfolio.mjs en Chrome. Compara los dos idiomas a seis anchos, genera capturas, valida la navegación, la demo y los filtros y ejecuta Lighthouse en ambas portadas. Los informes quedan disponibles en el artefacto portfolio-reports durante 14 días. El despliegue requiere que el trabajo de compilación termine correctamente.
+
+El sitemap está en /portfolio-mgc/sitemap.xml. El robots.txt de este proyecto se publica bajo /portfolio-mgc/. Para que sea la política de rastreo del host tendría que servirse en la raíz del dominio.
