@@ -41,7 +41,7 @@ Los destacados se mantienen en `src/data/proyectos.json`. Esto permite incluir p
 }
 ~~~
 
-La sección de GitHub incluye los proyectos seleccionados en Proyectos.astro y los repositorios públicos con el tema `portfolio`. Añade ese tema en GitHub para destacar un proyecto nuevo. Se muestran hasta cuatro resultados ordenados por su último push. La caché del navegador se renueva cada hora y, si la API falla, se conserva hasta 24 horas.
+La sección de GitHub incluye los proyectos seleccionados en Proyectos.astro y los repositorios públicos con el tema `portfolio`. Añade ese tema en GitHub para destacar un proyecto nuevo. Se muestran hasta cuatro resultados ordenados por su último push. GitHub Actions publica la lista de repositorios públicos en cada despliegue y a las 05:21 y 17:21 UTC. En desarrollo se consulta la API directamente. La caché del navegador se renueva cada hora y, si la API falla, se conserva hasta 24 horas.
 
 La ruta `/en/` comparte la página y los componentes de la versión española. Playwright genera las capturas del portfolio y de la demo en Chrome durante el despliegue. Los iconos de tecnologías provienen de [Devicon](https://github.com/devicons/devicon) y se incluyen con su licencia MIT en `src/components/icons.ts`.
 
