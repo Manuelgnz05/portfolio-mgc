@@ -1,15 +1,42 @@
 ---
+const en = /\/en\/?$/.test(Astro.url.pathname);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const { missing = false } = Astro.props;
+const home = new URL(base+'/', Astro.site);
+const title = missing ? '404 · MGC' : 'Manuel González Caballero · '+(en?'Full-stack developer':'Desarrollador full stack')+' | Java · Spring Boot';
+const description = en
+  ? 'Full-stack developer in Seville. Explore my Java and Spring Boot projects, work at NTT DATA and contribution to PalCole.'
+  : 'Desarrollador full stack en Sevilla. Conoce mis proyectos con Java y Spring Boot, mi experiencia en NTT DATA y mi aportación a PalCole.';
+const image = new URL('portfolio-'+(en?'en':'es')+'.png',home);
+const canonical = new URL(en?'en/':'',home);
 ---
 <!doctype html>
-<html lang="es">
+<html lang={en?'en':'es'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Manuel González Caballero, desarrollador web en Sevilla. Proyectos con Java, Spring Boot y Angular, experiencia en NTT DATA y formación en DAW." />
+    <meta name="description" content={description} />
     <link rel="icon" href={base + '/favicon-32.png'} />
-    <link rel="canonical" href={Astro.url} />
-    <title>Manuel González Caballero · Desarrollo web | MGC</title>
+    <title>{title}</title>
+    {missing ? <meta name="robots" content="noindex" /> : <>
+      <link rel="canonical" href={canonical} />
+      <link rel="alternate" hreflang="es" href={home} />
+      <link rel="alternate" hreflang="en" href={new URL('en/',home)} />
+      <link rel="alternate" hreflang="x-default" href={home} />
+      <meta property="og:type" content="website" />
+      <meta property="og:locale" content={en?'en_GB':'es_ES'} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={canonical.href} />
+      <meta property="og:image" content={image.href} />
+      <meta property="og:image:alt" content={title} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <script type="application/ld+json" set:html={JSON.stringify({
+        '@context':'https://schema.org','@type':'Person',name:'Manuel González Caballero',
+        jobTitle:en?'Full-stack developer':'Desarrollador full stack',url:canonical.href,
+        image:new URL('manuel.webp',home).href, sameAs:['https://github.com/Manuelgnz05','https://www.linkedin.com/in/manuel-gonz%C3%A1lez-caballero/']
+      })} />
+    </>}
     <script is:inline>
       try {
         const saved = localStorage.getItem('theme');
@@ -18,10 +45,27 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       } catch {}
     </script>
   </head>
-  <body><slot /></body>
+  <body>
+    <a class="skip" href="#content">{en?'Skip to content':'Saltar al contenido'}</a>
+    <slot />
+    <script>
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+          for (const entry of entries) if (entry.isIntersecting) {
+            entry.target.animate([{transform:'translateY(14px)',opacity:.65},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});
+            observer.unobserve(entry.target);
+          }
+        });
+        document.querySelectorAll('section:not(#inicio)').forEach(section => observer.observe(section));
+      }
+    </script>
+  </body>
 </html>
 
 <style is:global>
+  .skip { position: fixed; top: -100px; left: 1rem; z-index: 20; background: var(--paper); padding: .8rem }
+  .skip:focus { top: 1rem }
+  .button:focus-visible { outline-color: var(--olive) }
   :root {
     --paper: #f7f7f2;
     --ink: #232720;
