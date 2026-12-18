@@ -4,6 +4,8 @@
 
 Portfolio personal desarrollado con Astro 7, TypeScript y CSS. La página reúne proyectos, experiencia, tecnologías, formación, idiomas y contacto. El tema inicial sigue las preferencias del sistema y la elección manual se guarda en el navegador.
 
+[English version](https://manuelgnz05.github.io/portfolio-mgc/en/) · [English CV](https://raw.githubusercontent.com/Manuelgnz05/Manuelgnz05/main/CV-EN.pdf)
+
 ## Desarrollo local
 
 Usa Node.js 22.23.4 o superior y npm.
@@ -39,7 +41,9 @@ Los destacados se mantienen en `src/data/proyectos.json`. Esto permite incluir p
 }
 ```
 
-Al abrir la página, `Proyectos.astro` consulta la API pública de GitHub sin credenciales. Muestra hasta cuatro repositorios personales ordenados por su último push. Excluye forks, archivados, el perfil y el propio portfolio. Si la API no responde, los destacados y el enlace a todos los repositorios siguen disponibles.
+La sección de GitHub incluye los proyectos seleccionados en Proyectos.astro y los repositorios públicos con el tema `portfolio`. Añade ese tema en GitHub para destacar un proyecto nuevo. Se muestran hasta cuatro resultados ordenados por su último push. La caché del navegador se renueva cada hora y, si la API falla, se conserva hasta 24 horas.
+
+La ruta `/en/` comparte la página y los componentes de la versión española. Las capturas del portfolio se generan durante el despliegue de Pages con Chrome. Los iconos de tecnologías provienen de [Devicon](https://github.com/devicons/devicon) y se incluyen con su licencia MIT en `src/components/icons.ts`.
 
 ## Despliegue
 
