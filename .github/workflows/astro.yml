@@ -72,6 +72,25 @@ jobs:
             --site "${{ steps.pages.outputs.origin }}" \
             --base "${{ steps.pages.outputs.base_path }}"
         working-directory: ${{ env.BUILD_PATH }}
+      - name: Capture the deployed layouts for project cards and social previews
+        if: hashFiles('src/pages/en.astro') != ''
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/preview/portfolio-mgc"
+          cp -R dist/. "$RUNNER_TEMP/preview/portfolio-mgc/"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/preview" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          url=http://127.0.0.1:8765/portfolio-mgc/
+          curl -fsS --retry 5 --retry-connrefused "$url" >/dev/null
+          for lang in es en; do
+            page="$url"
+            if [ "$lang" = en ]; then page="${url}en/"; fi
+            google-chrome --headless --disable-gpu --hide-scrollbars --window-size=1200,730 \
+              --user-data-dir="$RUNNER_TEMP/chrome-$lang" --virtual-time-budget=6000 \
+              --screenshot="$PWD/dist/portfolio-$lang.png" "$page"
+            test -s "dist/portfolio-$lang.png"
+          done
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
