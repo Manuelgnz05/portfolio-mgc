@@ -1,6 +1,5 @@
 ---
 import Architecture from './Architecture.astro';
-import Demo from './Demo.astro';
 import Pair from './Pair.astro';
 interface Props {
   project: { title: string; description: string; technologies: string[]; links: { label: string; url: string }[] };
@@ -13,7 +12,7 @@ const t = (es:string, english:string) => en? english : es;
 const lang = en?'en':'es';
 const previews = import.meta.env.DEV ? 'https://manuelgnz05.github.io/portfolio-mgc' : base;
 const slides = palcole
-  ? [[base+'/palcole.webp', t('Portada de PalCole','PalCole homepage')],[previews+'/demo-'+lang+'.png',t('Demo de reserva','Reservation demo')]]
+  ? [[base+'/palcole.webp', t('Portada de PalCole','PalCole homepage')]]
   : [[previews+'/portfolio-'+lang+'.png',t('Portada de MGC','MGC homepage')],[previews+'/mobile-'+lang+'.png',t('Vista móvil','Mobile layout')]];
 const labels: Record<string,string> = {'Código fuente':'Source code','Panel de administración':'Admin panel','Web':'Storefront'};
 const nodes = palcole ? [
@@ -40,31 +39,31 @@ const lessons = palcole ? [
     {slides.map(([src,alt],i)=><a data-zoom data-astro-reload href={src} hidden={i!==0}>
       <img src={src} srcset={src.endsWith('palcole.webp') ? [400,720,1120].map(w=>(w===1120?src:base+'/palcole-'+w+'.webp')+' '+w+'w').join(', ') : !import.meta.env.DEV ? [480,720,960].map(w=>src.slice(0,-4)+'-'+w+'.webp '+w+'w').join(', ') : undefined} sizes="(max-width:840px) calc(88vw - 42px), min(39vw, 460px)" alt={alt} loading="lazy" width="1120" height="700" />
     </a>)}
-    <div class="controls">
+    {slides.length > 1 && <div class="controls">
       <button aria-label={t('Anterior','Previous')+' · '+project.title}>←</button>
       <span aria-live="polite">1 / {slides.length}</span>
       <button aria-label={t('Siguiente','Next')+' · '+project.title}>→</button>
-    </div>
+    </div>}
   </div>
   <h3>{project.title}</h3>
   <p><Pair es={project.description} en={palcole
     ? 'A classmate and I built a marketplace for school supplies. Buyers reserve an item, confirm receipt and can then review the seller.'
     : 'I designed and published this bilingual site on GitHub Pages with Astro components, light and dark themes and automated browser tests.'} /></p>
   <ul class="tags">{project.technologies.map(item => <li>{item}</li>)}</ul>
-  <div class="action">{palcole ? <Demo /> : <a class="button" href="#skills"><Pair en="Tech stack" es="Tecnologías" /> ↓</a>}</div>
+  <div class="action"><a class="button" href={base+(en?"/en/":"/")+"projects/"+(palcole?"palcole":"portfolio")+"/"}><Pair es="Explorar proyecto" en="Explore project"/> →</a></div>
   <details>
     <summary><Pair en="Technical case study" es="Caso técnico" /></summary>
     {lessons.map(([es,en,a,b])=><div><h4>{t(es,en)}</h4><p>{t(a,b)}</p></div>)}
     <Architecture nodes={nodes} />
     {palcole && <a href="https://github.com/Student-Pocket-Loop/palcole-backend/commit/14bfd0ca90dcf0448dc6e9176e3454e39aa2e1da">{t('Ver mi código de compra','View my purchase flow code')} ↗</a>}
   </details>
-  <a class="case" href={base+(en?"/en/":"/")+"projects/"+(palcole?"palcole":"portfolio")+"/"}><Pair es="Explorar proyecto" en="Explore project"/> →</a>
   <div class="links">{project.links.map(link => <a href={link.url}><Pair es={link.label} en={labels[link.label] ?? link.label} /> ↗</a>)}</div>
 </article>
 <script>
   document.addEventListener('astro:page-load', () => {
     document.querySelectorAll('.gallery').forEach(gallery => {
       const slides = gallery.querySelectorAll('a');
+      if (slides.length < 2) return;
       let index = 0;
       function move(delta:number) {
         index = (index + delta + slides.length) % slides.length;
@@ -100,6 +99,5 @@ const lessons = palcole ? [
   summary { cursor:pointer; font-weight:600 }
   h4 { margin:1.2rem 0 .4rem }
   details { margin-bottom:1.3rem }
-  .case { margin-bottom:1.2rem; font-weight:600 }
   .links { display:flex; flex-wrap:wrap; gap:.55rem 1rem; border-top:1px solid #525b4b; margin-top:auto; padding-top:1rem; font-size:.94rem }
 </style>

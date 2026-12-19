@@ -32,7 +32,7 @@ npm run preview
 
 La web muestra PalCole, Portfolio MGC y el TFG de APIs por suscripción en fase de diseño. Las fichas de PalCole y MGC se mantienen en `src/data/proyectos.json`. El TFG tiene un bloque propio en `src/components/Proyectos.astro` con su arquitectura propuesta y un enlace a la documentación. Las pruebas comprueban los tres títulos y los enlaces permitidos en ambos idiomas antes de publicar.
 
-La ruta `/en/` comparte la página y los componentes de la versión española. Playwright genera las capturas del portfolio y de la demo en Chrome durante el despliegue. Los iconos de tecnologías provienen de [Devicon](https://github.com/devicons/devicon) y se incluyen con su licencia MIT en `src/components/icons.ts`.
+La ruta `/en/` comparte la página y los componentes de la versión española. Playwright genera las capturas del portfolio en Chrome durante el despliegue. Los iconos de tecnologías provienen de [Devicon](https://github.com/devicons/devicon) y se incluyen con su licencia MIT en `src/components/icons.ts`.
 
 ## Despliegue
 
@@ -40,7 +40,7 @@ Cada push a `main` ejecuta `.github/workflows/astro.yml` para compilar y publica
 
 ## Experiencia bilingüe
 
-Ambas rutas comparten los componentes Astro. Pair.astro reserva el espacio de la traducción más larga y muestra solo el idioma activo. La demo de PalCole se ejecuta en memoria con datos de ejemplo. No envía pedidos, reseñas ni pagos al backend.
+Ambas rutas comparten los componentes Astro. Pair.astro reserva el espacio de la traducción más larga y muestra solo el idioma activo.
 
 ## Contacto y privacidad
 
@@ -50,12 +50,12 @@ En las variables de GitHub Actions se pueden configurar dos valores públicos op
 
 ## Pruebas y publicación
 
-El flujo instala dependencias, compila Astro y ejecuta tests/portfolio.mjs en Chrome. Compara los dos idiomas a seis anchos, genera capturas, valida la navegación, la demo y la selección de proyectos y ejecuta Lighthouse en ambas portadas. Los informes quedan disponibles en el artefacto portfolio-reports durante 14 días. El despliegue requiere que el trabajo de compilación termine correctamente.
+El flujo instala dependencias, compila Astro y ejecuta tests/portfolio.mjs en Chrome. Compara los dos idiomas a seis anchos, genera capturas, valida la navegación, el visor y la selección de proyectos y ejecuta Lighthouse en ambas portadas. Los informes quedan disponibles en el artefacto portfolio-reports durante 14 días. El despliegue requiere que el trabajo de compilación termine correctamente.
 
 El sitemap está en /portfolio-mgc/sitemap.xml. El robots.txt de este proyecto se publica bajo /portfolio-mgc/. Para que sea la política de rastreo del host tendría que servirse en la raíz del dominio.
 
 ## Casos de estudio
 
-Cada idioma incluye páginas de PalCole, Portfolio MGC y el TFG en `projects/{palcole,portfolio,tfg}/`. El TFG está en diseño. La página presenta la distribución de datos y la secuencia de una petición. Los datos de la demo de PalCole solo duran mientras la ventana permanece abierta.
+Cada idioma incluye páginas de PalCole, Portfolio MGC y el TFG en `projects/{palcole,portfolio,tfg}/`. El TFG está en diseño. La página presenta la distribución de datos y la secuencia de una petición.
 
 Ejecuta `npm run dev -- --background` o `npm run build` con conexión a Internet. El paso previo genera fotos adaptadas y portadas sociales con Sharp y descarga los dos CV públicos del perfil. GitHub Actions añade las capturas y las métricas de Lighthouse. Las pruebas bloquean el despliegue ante enlaces internos rotos y avisan de respuestas externas que requieren revisión.

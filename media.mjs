@@ -43,7 +43,7 @@ for (const lang of ['es','en']) {
 }
 // Keep full-size previews separate from gallery thumbnails.
 if(process.argv.includes('--thumbnails')){
-  for(const lang of ['es','en']) for(const prefix of ['portfolio','mobile','demo']){
+  for(const lang of ['es','en']) for(const prefix of ['portfolio','mobile']){
     const name=prefix+'-'+lang;
     for(const width of [480,720,960]){
       await sharp('dist/'+name+'.png').resize({width,withoutEnlargement:true})

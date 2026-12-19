@@ -18,7 +18,7 @@ async function open(width, path) {
   page.on('pageerror', e => errors.push(e.message));
   await page.route('https://gc.zgo.at/**',r=>r.abort());
   // Screenshots are built from the first pass, before responsive variants exist.
-  if (!mediaReady) await page.route(/\/(portfolio|mobile|demo)-(en|es)-\d+\.webp$/,r=>r.abort());
+  if (!mediaReady) await page.route(/\/(portfolio|mobile)-(en|es)-\d+\.webp$/,r=>r.abort());
   await page.goto(root+path);
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -53,62 +53,14 @@ try {
     for (const link of links) {
       assert.match(link, /^https:\/\/github\.com\/(Student-Pocket-Loop\/palcole-(astro|backend|react)|Manuelgnz05\/(portfolio-mgc|documentos-TFG))(\/|$)/);
     }
-    await page.locator('#try-palcole').click();
-    const modal = page.locator('#palcole');
-    await modal.waitFor();
-    const click = selector => modal.locator(selector).click();
-    await click('#favorite');
-    await click('[data-panel="catalog"]');
-    assert.equal(await modal.locator('#entries button').count(),3);
-    await modal.locator('#entries button').nth(1).click();
-    assert.match(await modal.locator('#demo-title').textContent(), /datos|Database/);
-    await click('[data-panel="saved"]');
-    await click('#entries button');
-    assert.match(await modal.locator('#demo-title').textContent(), /Java/);
-    await click('#buy');
-    await capture(page,'demo-'+lang+'.png',modal.locator('#checkout'));
-    await click('#reserve [data-close]');
-    assert.ok(await modal.locator('#buy').isVisible());
-    await click('#buy');
-    await click('#edit');
-    await modal.locator('#place').fill('Biblioteca');
-    await modal.locator('#day').fill('2099-12-20');
-    await click('#edit');
-    assert.equal(await modal.locator('#where').textContent(),'Biblioteca');
-    for (const option of await modal.locator('[data-method]').all()) {
-      await option.click();
-      assert.ok(await modal.locator('#error').isVisible());
-      assert.ok(await modal.locator('#cash').isChecked());
-    }
-    await click('#cash');
-    await click('#confirm');
-    await click('#chat');
-    assert.match(await modal.locator('#draft').inputValue(),/Biblioteca.*2099/);
-    await click('#messages button');
-    assert.match(await modal.locator('#history').textContent(),/Biblioteca/);
-    await click('#conversation [data-close]');
-    await click('[data-panel="inbox"]');
-    await click('#entries button');
-    assert.match(await modal.locator('#history').textContent(),/Biblioteca/);
-    await click('#conversation [data-close]');
-    await click('[data-panel="profile"]');
-    await click('#entries button');
-    await click('#receive');
-    await click('#rate [data-close]');
-    await click('#review');
-    await modal.locator('input[value="5"]').check();
-    await click('#rate .green');
-    assert.ok(await modal.locator('#rate').isVisible());
-    await modal.locator('#comment').fill('Todo perfecto');
-    await click('#rate .green');
-    assert.match(await modal.locator('#status').textContent(),/5 \/ 5/);
-    await click('#restart');
-    assert.ok(await modal.locator('#buy').isVisible());
-    await page.keyboard.press('Escape');
+    const palcole=projects.locator('.gallery[aria-label="PalCole"]');
+    assert.equal(await palcole.locator('a').count(),1);
+    assert.equal(await palcole.locator('button').count(),0);
+    assert.match(await palcole.locator('a').getAttribute('href'),/palcole\.webp$/);
     await page.locator('#theme').click();
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     await page.locator('#theme').click();
-    for (const gallery of await page.locator('.gallery').all()) {
+    for (const gallery of await page.locator('.gallery:has(.controls)').all()) {
       await gallery.locator('button').last().click();
       assert.equal(await gallery.locator('span').textContent(),'2 / 2');
       await gallery.locator('button').first().click();
@@ -131,8 +83,9 @@ try {
     await page.locator('.lang').click();
     await page.waitForFunction(lang=>document.documentElement.lang!==lang,lang);
     assert.ok(await page.evaluate(()=>window.mgcTest));
-    await page.locator('#try-palcole').click();
-    await page.locator('#palcole').waitFor();
+    await page.locator('a[href$="/projects/palcole/"]').first().click();
+    await page.locator('main h1').filter({hasText:'PalCole'}).waitFor();
+    assert.equal(await page.locator('#try-palcole, #palcole').count(),0);
     await page.close();
     const mobile = await open(390,path);
     await capture(mobile,'mobile-'+lang+'.png');
@@ -143,7 +96,7 @@ try {
   }
 
   execFileSync(process.execPath,['media.mjs','--thumbnails'],{stdio:'inherit'});
-  for(const lang of ['es','en']) for(const prefix of ['mobile','portfolio','demo']) for(const w of [480,720,960]){
+  for(const lang of ['es','en']) for(const prefix of ['mobile','portfolio']) for(const w of [480,720,960]){
     const file=prefix+'-'+lang+'-'+w+'.webp';
     await copyFile('dist/'+file,'.preview/portfolio-mgc/'+file);
   }
@@ -157,6 +110,7 @@ try {
     await page.route('**/metrics.json',r=>r.abort());
     const response=await page.goto(root+path+slug);
     assert.ok(response.ok());
+    assert.equal(await page.locator('#try-palcole, #palcole, [src*="/demo-"]').count(),0);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,path+slug);
     const links=await page.locator('a[href]').evaluateAll(nodes=>nodes.map(a=>a.href));
     for(const href of links){
@@ -208,5 +162,5 @@ try {
     }
   }
   assert.deepEqual(errors,[]);
-  console.log('ES/EN, mobile menu, carousel, purchase, diagrams, form, theme and project selection passed');
+  console.log('ES/EN, mobile menu, carousel, project pages, diagrams, form, theme and project selection passed');
 } finally { await browser.close(); }

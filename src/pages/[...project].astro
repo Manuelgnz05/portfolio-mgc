@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Demo from '../components/Demo.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import Architecture from '../components/Architecture.astro';
 import data from '../data/proyectos.json';
@@ -44,7 +43,6 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
     <p class="label">MGC / {tfg?t('TFG · En diseño','Final project · Design phase'):pal?t('Trabajo en equipo','Team project'):t('Proyecto personal','Personal project')}</p>
     <h1>{title}</h1>
     <p class="lead">{summary}</p>
-    {pal && <Demo />}
     {tfg ? <>
       <h2>{t('Una base por servicio','One database per service')}</h2>
       <p>{t('Core y Usuarios usan dos instancias distintas de PostgreSQL, cada una con sus propias credenciales. Las referencias entre servicios son identificadores externos.','Core and Users use separate PostgreSQL instances with independent credentials. Services reference each other using external identifiers.')}</p>
