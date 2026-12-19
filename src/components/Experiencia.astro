@@ -1,5 +1,6 @@
 ---
 import Pair from './Pair.astro';
+import Method from './Method.astro';
 import Evidence from './Evidence.astro';
 import jobs from '../data/experiencia.json';
 import Trabajo from './Trabajo.astro';
@@ -24,6 +25,7 @@ const translations = [
     <Trabajo {...job} english={translations[i]} featured={i===0} />
   )}</div>
   <Evidence/>
+  <Method/>
 </section>
 <style>
   .about{display:grid;grid-template-columns:1fr 2fr;gap:1rem;padding-bottom:clamp(2rem,5vw,4rem);margin-bottom:clamp(2rem,5vw,4rem);border-bottom:1px solid var(--rule)}

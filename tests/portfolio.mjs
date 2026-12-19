@@ -79,6 +79,10 @@ try {
     assert.equal(await recruit.locator('link[rel=canonical]').getAttribute('href'),publicRoot+path+'recruiter/');
     await recruit.close();
     assert.equal(await page.locator('.evidence article a').count(),3);
+    await page.locator('.qr summary').click();
+    assert.equal(await page.locator('.qr img').count(),2);
+    for(const img of await page.locator('.qr img').all())await img.evaluate(el=>el.decode());
+    await page.locator('.qr summary').click();
     const projects = page.locator('#proyectos');
     assert.deepEqual(await projects.locator('article > h3').allTextContents(), ['PalCole','Portfolio MGC',path?'Subscription API marketplace':'Catálogo de APIs por suscripción']);
     const links = await projects.locator('a[href*="github.com/"]').evaluateAll(nodes => nodes.map(a=>a.href));
@@ -131,7 +135,7 @@ try {
     assert.ok(await page.locator('#viewer iframe').isVisible());
     await page.keyboard.press('Escape');
     await page.locator('[data-zoom]').first().click();
-    const zoomed=page.locator('#viewer[open] img');
+    const zoomed=page.locator('#viewer[open] #media img');
     await zoomed.waitFor({state:'visible'});
     await zoomed.evaluate(image=>image.decode());
     assert.ok(await zoomed.isVisible());
@@ -194,6 +198,11 @@ try {
       assert.equal(await page.evaluate(()=>window.copiedUrl),publicRoot+path+slug);
     }
     if(slug==='projects/palcole/'){
+      assert.equal(await page.locator('#backend pre').count(),6);
+      assert.equal(await page.locator('#backend dd').count(),4);
+      await page.locator('#backend details summary').nth(3).click();
+      assert.ok(await page.locator('#backend details[open] pre').isVisible());
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       assert.ok(await page.locator('#pal-map').isVisible());
       await page.locator('figure[aria-labelledby=pal-map] summary').focus();
       await page.keyboard.press('Enter');
@@ -202,6 +211,12 @@ try {
       assert.equal(await shots.count(),4);
       assert.match(await shots.first().getAttribute('href'),/-mobile.webp$/);
       await shots.first().click();
+      const thumbs=page.locator('.thumbs button');
+      assert.equal(await thumbs.count(),4);
+      await thumbs.nth(2).click();
+      assert.equal(await page.locator('#media img').getAttribute('src'),await shots.nth(2).getAttribute('href'));
+      assert.equal(await thumbs.nth(2).getAttribute('aria-pressed'),'true');
+      await thumbs.first().click();
       await page.locator('#viewer .zoom').click();
       assert.ok(await page.locator('#media').evaluate(el=>el.scrollWidth>el.clientWidth && getComputedStyle(el).overflowX==='auto'));
       await page.locator('#viewer .zoom').click();
@@ -211,20 +226,20 @@ try {
       await page.locator('#viewer .full').click();
       await page.locator('#viewer.expanded').waitFor({state:'detached'});
       await page.keyboard.press('ArrowLeft');
-      assert.equal(await page.locator('#viewer img').getAttribute('src'),await shots.last().getAttribute('href'));
+      assert.equal(await page.locator('#media img').getAttribute('src'),await shots.last().getAttribute('href'));
       await page.locator('.paging button').last().click();
-      assert.equal(await page.locator('#viewer img').getAttribute('src'),await shots.first().getAttribute('href'));
+      assert.equal(await page.locator('#media img').getAttribute('src'),await shots.first().getAttribute('href'));
       await page.locator('#media').evaluate(el=>{
         const fire=(type,x)=>{const touch=new Touch({identifier:1,target:el,clientX:x,clientY:100});el.dispatchEvent(new TouchEvent(type,{touches:type==='touchstart'?[touch]:[],changedTouches:[touch]}))};
         fire('touchstart',260);fire('touchend',50);
       });
-      assert.equal(await page.locator('#viewer img').getAttribute('src'),await shots.nth(1).getAttribute('href'));
+      assert.equal(await page.locator('#media img').getAttribute('src'),await shots.nth(1).getAttribute('href'));
       await page.keyboard.press('Escape');
       await page.locator('.devices button').first().click();
       assert.match(await shots.first().getAttribute('href'),/market.webp/);
       for(const shot of await shots.all()){
         await shot.click();
-        const img=page.locator('#viewer[open] img');
+        const img=page.locator('#viewer[open] #media img');
         await img.evaluate(el=>el.decode());
         assert.equal(await img.getAttribute('src'),await shot.getAttribute('href'));
         await page.keyboard.press('Escape');

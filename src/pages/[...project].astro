@@ -5,6 +5,7 @@ import Activity from '../components/Activity.astro';
 import Layout from '../layouts/Layout.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import ServiceMap from '../components/ServiceMap.astro';
+import PalcoleEngineering from '../components/PalcoleEngineering.astro';
 import PalcoleMap from '../components/PalcoleMap.astro';
 import SocialPreview from '../components/SocialPreview.astro';
 import data from '../data/proyectos.json';
@@ -105,6 +106,7 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
       </aside>
       <PalcoleMap/>
       <PalcoleGallery en={en}/>
+      <PalcoleEngineering/>
     </>}
     {slug==='portfolio' && <section id="metrics" data-url={base+'/metrics.json'}>
       <h2>Lighthouse</h2>

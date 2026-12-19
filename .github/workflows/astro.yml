@@ -17,7 +17,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: read
       pages: read
@@ -38,8 +38,8 @@ jobs:
           PUBLIC_GOATCOUNTER_SITE: ${{ vars.PUBLIC_GOATCOUNTER_SITE }}
       - name: Install audit tools
         run: |
-          npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund playwright@1.56.1 lighthouse@12.8.2
-          cp tests/portfolio.mjs "$RUNNER_TEMP/qa/"
+          npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund playwright@1.56.1 lighthouse@12.8.2 axe-core@4.10.3
+          cp tests/portfolio.mjs tests/contrast.mjs "$RUNNER_TEMP/qa/"
       - name: Playwright, previews and Lighthouse
         run: |
           set -euo pipefail
@@ -53,13 +53,8 @@ jobs:
           url=http://127.0.0.1:8765$base
           curl -fsS --retry 5 --retry-connrefused "$url" >/dev/null
           node "$RUNNER_TEMP/qa/portfolio.mjs"
-          for lang in es en; do
-            page="${url}?lang=es"
-            if [ "$lang" = en ]; then page="${url}en/"; fi
-            "$RUNNER_TEMP/qa/node_modules/.bin/lighthouse" "$page" --quiet \
-              --chrome-flags="--headless --disable-gpu" --output=html --output=json \
-              --output-path="$PWD/reports/lighthouse-$lang"
-          done
+          node "$RUNNER_TEMP/qa/contrast.mjs"
+          node tests/lighthouse.mjs "$RUNNER_TEMP/qa/node_modules/.bin/lighthouse"
           node tests/metrics.mjs
       - uses: actions/upload-artifact@v7
         if: always()

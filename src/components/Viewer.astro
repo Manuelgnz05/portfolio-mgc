@@ -12,6 +12,7 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
     <button type="button" class="zoom" aria-pressed="false">{en?'Zoom':'Ampliar'} ×2</button>
     <button type="button" class="full" aria-pressed="false">{en?'Full screen':'Pantalla completa'}</button>
   </div>
+  <div class="thumbs" hidden></div>
   <div class="paging" hidden>
     <button type="button" aria-label={en?'Previous image':'Imagen anterior'}>←</button>
     <span aria-live="polite"></span>
@@ -24,6 +25,18 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
     const media=viewer.querySelector('#media')!;
     const paging=viewer.querySelector<HTMLElement>('.paging')!;
     const slides=Array.from(document.querySelectorAll<HTMLAnchorElement>('.shots [data-zoom]'));
+    const thumbs=viewer.querySelector<HTMLElement>('.thumbs')!;
+    const previews=slides.map((slide,i)=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.setAttribute('aria-label',slide.querySelector('img')!.alt);
+      const image=document.createElement('img');
+      image.alt='';image.src=slide.href;image.loading='lazy';
+      button.append(image);
+      button.onclick=()=>move(i-index);
+      thumbs.append(button);
+      return button;
+    });
     const tools=viewer.querySelector<HTMLElement>('.tools')!;
     const zoom=tools.querySelector<HTMLButtonElement>('.zoom')!;
     const full=tools.querySelector<HTMLButtonElement>('.full')!;
@@ -55,6 +68,7 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
       magnify(false);
       index=(index+step+slides.length)%slides.length;
       const link=slides[index];
+      previews.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)));
       const img=media.querySelector('img')!;
       img.src=viewer.querySelector('a')!.href=link.getAttribute('href')!;
       viewer.querySelector('strong')!.textContent=img.title=img.alt=link.querySelector('img')!.alt;
@@ -104,7 +118,8 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
         item.src=src;
         media.replaceChildren(item);
         index=slides.indexOf(trigger as HTMLAnchorElement);
-        paging.hidden=index<0;
+        paging.hidden=thumbs.hidden=index<0;
+        if(index>=0)previews.forEach((btn,i)=>btn.querySelector('img')!.src=slides[i].href);
         tools.hidden=!!pdf;
         viewer.classList.toggle('browsing',index>=0);
         if(index>=0)move(0);
@@ -132,6 +147,11 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
   dialog.expanded #media :global(img){height:100%;max-height:none}
   dialog.magnified #media:has(img){height:65dvh}
   dialog.magnified #media :global(img){width:200%;height:200%;max-height:none;max-width:none;touch-action:auto}
+  .thumbs{display:flex;justify-content:center;gap:.45rem;padding:.15rem}
+  .thumbs :global(button){padding:2px;border-radius:.45rem;border:2px solid transparent;width:min(17vw,80px);height:52px;background:var(--tint)}
+  .thumbs :global(button[aria-pressed=true]){border-color:var(--olive)}
+  .thumbs :global(img){width:100%;height:100%;object-fit:contain;display:block}
+  @media(max-height:500px){.thumbs{display:none}}
   .paging { display:flex;align-items:center;justify-content:center;gap:2rem;font:1rem var(--mono) }
   .paging button { min-width:48px;min-height:48px }
   .browsing #media :global(img){height:min(68dvh,740px);touch-action:pan-y pinch-zoom}

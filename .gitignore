@@ -29,3 +29,5 @@ public/share-*.jpg
 public/CV-*.pdf
 public/palcole-*.webp
 src/data/activity.json
+public/qr-*.png
+links-report.json

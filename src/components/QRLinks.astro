@@ -1,0 +1,27 @@
+---
+const en=/\/en(?:\/|$)/.test(Astro.url.pathname);
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const cards=[['home','Portfolio MGC'],['recruiter',en?'Recruiter overview':'Modo reclutador']];
+---
+<details class="qr">
+  <summary>{en?'Share via QR code':'Compartir por QR'}</summary>
+  <div>
+    {cards.map(([id,label])=>{
+      const file=base+'/qr-'+id+'-'+(en?'en':'es')+'.png';
+      return <figure>
+        <figcaption>{label}</figcaption>
+        <img src={file} loading="lazy" decoding="async" width="172" height="172" alt={'QR · '+label}/>
+        <a download data-astro-reload href={file} aria-label={(en?'Download QR for ':'Descargar QR de ')+label}>{en?'Download PNG':'Descargar PNG'} ↓</a>
+      </figure>
+    })}
+  </div>
+</details>
+<style>
+  details{max-width:100%;margin-block:1rem}
+  summary{cursor:pointer;font-size:.95rem;font-weight:600;color:var(--olive);padding:.5rem 0}
+  div{display:flex;flex-wrap:wrap;gap:1rem}
+  figure{background:var(--tint);border-radius:1rem;text-align:center;padding:1rem;font-weight:600}
+  img{display:block;margin:.75rem auto;border-radius:.45rem}
+  a{color:var(--olive);font-size:.92rem}
+  @media print{details{display:none!important}}
+</style>

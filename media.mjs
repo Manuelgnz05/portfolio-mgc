@@ -1,9 +1,20 @@
+import qr from 'qrcode-generator';
 import sharp from 'sharp';
 import {writeFile} from 'node:fs/promises';
 
 // Match the portrait crop in the original hero at each display density.
 if(!process.argv.includes('--thumbnails')) {
 await import('./sync.mjs');
+const origin=process.env.MGC_SITE_URL?.trim() || 'https://manuelgnz05.github.io/portfolio-mgc/';
+for(const lang of ['es','en'])for(const page of ['home','recruiter']){
+  const path=(lang==='en'?'en/':'')+(page==='home'?(lang==='es'?'?lang=es':''):'recruiter/');
+  const code=qr(0,'M');
+  code.addData(new URL(path,origin).href);
+  code.make();
+  // Four clear modules on all sides keep the code legible in print.
+  const svg=code.createSvgTag(16,64);
+  await sharp(Buffer.from(svg)).png().toFile('public/qr-'+page+'-'+lang+'.png');
+}
 for (const width of [360,480,640,720]) {
   await sharp('public/manuel.webp').extract({left:331,top:0,width:720,height:720})
     .resize(width).webp({quality:85}).toFile('public/manuel-'+width+'.webp');

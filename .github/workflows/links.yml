@@ -1,0 +1,27 @@
+name: Weekly external links
+on:
+  schedule:
+    - cron: '17 7 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: node tests/links.mjs
+        env:
+          MGC_SITE_URL: ${{ vars.MGC_SITE_URL }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: external-links
+          path: links-report.json
+          retention-days: 30

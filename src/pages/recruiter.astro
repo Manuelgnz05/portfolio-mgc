@@ -1,4 +1,5 @@
 ---
+import QRLinks from '../components/QRLinks.astro';
 import Layout from '../layouts/Layout.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import QuickNav from '../components/QuickNav.astro';
@@ -35,6 +36,7 @@ const projects=[
       <a class="button" href={home+'#contacto'}>{t('Contacto','Contact')} →</a>
       <a href="mailto:manuelgonzalezcaballero05@gmail.com">manuelgonzalezcaballero05@gmail.com</a>
     </div>
+    <QRLinks/>
     <div class="grid">
       <section>
         <h2>{t('Experiencia','Experience')}</h2>

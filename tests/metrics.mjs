@@ -1,7 +1,7 @@
 import {readdirSync,readFileSync,writeFileSync} from 'node:fs';
 const scores = {};
 for(const lang of ['es','en']){
-  const file=readdirSync('reports').find(name=>name.startsWith('lighthouse-'+lang)&&name.endsWith('.json'));
+  const file=readdirSync('reports').find(name=>['lighthouse-'+lang+'.report.json','lighthouse-'+lang+'.json'].includes(name));
   const report=JSON.parse(readFileSync('reports/'+file,'utf8'));
   scores[lang]=['performance','accessibility','best-practices','seo'].map(key=>{
     const value=report.categories[key].score;

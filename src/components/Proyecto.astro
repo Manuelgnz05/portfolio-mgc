@@ -88,6 +88,7 @@ const lessons = palcole ? [
   .gallery { border-radius:.65rem; overflow:hidden; background:#1b2019 }
   img { display:block; width:100%; height:auto; aspect-ratio:1.6; object-fit:contain; background:#e9ecdf }
   .controls { display:flex; align-items:center; justify-content:space-between; font: .9rem var(--mono) }
+  :global([data-theme=dark]) .gallery img {background:#1b2019}
   .controls button { width:3.2rem; height:2.7rem; background:transparent; color:var(--sage); border:0; font-size:1.4rem; cursor:pointer }
   .gallery :focus-visible { outline-offset:-3px }
   .controls button:hover { background:#394531 }

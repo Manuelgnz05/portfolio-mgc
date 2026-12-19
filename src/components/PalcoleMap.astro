@@ -36,6 +36,8 @@ const clients=[
   .api{background:#e8ecdf}.api b,.api p{color:#222820;margin-inline:auto}
   ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;margin:.75rem 0 0}
   ul li{background:#303c2c;color:white;border-radius:.4rem;padding:.2rem .55rem;font-size:.9rem}
+  :global([data-theme=dark]) .api{background:#405039;border-color:var(--sage)}
+  :global([data-theme=dark]) .api :is(b,p){color:#f7f7f2}
   .db{max-width:28rem;margin:auto}
   details{text-align:left;margin-top:1.5rem}
   summary{cursor:pointer;color:var(--sage);font-weight:600}

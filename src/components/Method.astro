@@ -1,0 +1,28 @@
+---
+import Pair from './Pair.astro';
+const en=/\/en(?:\/|$)/.test(Astro.url.pathname);
+const home=import.meta.env.BASE_URL.replace(/\/$/,'')+(en?'/en/':'/');
+const steps=[
+  ['01','Definir la regla','Define the rule','En PalCole separé la reserva de la entrega. El comprador confirma que ha recibido el artículo antes de poder valorarlo.','In PalCole I separated reservation from handover. Buyers confirm receipt before they can leave a review.','palcole','Ver el caso','Read the case'],
+  ['02','Diseñar los límites','Define boundaries','En el TFG delimito qué datos pertenecen a cada servicio y qué información necesita para responder a una petición.','For my final project I map the data each service owns and the information it needs to handle a request.','tfg','Ver la arquitectura','View architecture'],
+  ['03','Probar y publicar','Test and ship','En este portfolio compruebo enlaces, navegación y diseño en ambos idiomas antes de publicar con GitHub Actions.','In this portfolio I test links, navigation and layouts in both languages before deploying through GitHub Actions.','portfolio','Ver las pruebas','View tests']
+];
+---
+<section id="metodo">
+  <h2><Pair es="Cómo trabajo" en="How I work"/></h2>
+  {steps.map(([n,es,uk,text,translation,slug,link,label])=>
+    <div>
+      <h3><span>{n}</span><Pair es={es} en={uk}/></h3>
+      <p><Pair es={text} en={translation}/></p>
+      <a href={home+'projects/'+slug+'/'}><Pair es={link} en={label}/> →</a>
+    </div>)}
+</section>
+<style>
+  section{margin-top:clamp(3rem,6vw,5rem);padding:clamp(1.2rem,4vw,3rem);background:var(--tint);border-radius:1rem}
+  div{display:grid;grid-template-columns:1.2fr 2fr 1fr;align-items:center;gap:1rem;padding:1.4rem 0;border-top:1px solid var(--rule)}
+  h3{display:flex;align-items:center;gap:.8rem;font-size:clamp(1.35rem,2.1vw,1.8rem)}
+  span{font:1rem var(--mono);color:var(--olive)}
+  a{justify-self:end;color:var(--olive);font-weight:600}
+  @media(max-width:900px){div{grid-template-columns:1fr;gap:.65rem}a{justify-self:start}}
+  @media print{section{display:none!important}}
+</style>

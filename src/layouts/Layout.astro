@@ -151,6 +151,10 @@ const canonical = new URL((en?'en/':'')+route,home);
   .skip { position: fixed; top: -100px; left: 1rem; z-index: 20; background: var(--paper); padding: .8rem }
   .skip:focus { top: 1rem }
   :where(a,button,summary,input,textarea):focus-visible{scroll-margin-block:6rem}
+  :root[data-theme=dark] :is(input,textarea,select){color-scheme:dark}
+  :root[data-theme=dark] dialog{outline:1px solid var(--rule)}
+  :root[data-theme=dark] .button.primary{background:var(--sage);border-color:var(--sage);color:var(--night)}
+  :root[data-theme=dark] .button.primary:hover{background:#e2edca}
   .button:focus-visible { outline-color: var(--olive) }
   #proyectos :focus-visible,.map :focus-visible{outline-color:var(--sage)}
   :focus-visible{outline-offset:4px}
