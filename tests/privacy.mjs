@@ -47,5 +47,6 @@ for(const file of await readdir('dist',{recursive:true})){
     images++;
   }
 }
+if(process.env.GITHUB_ACTIONS==='true' && extracted!==pdfs)throw Error('Missing PDF text scan');
 if(pdfs!==2 || pages===0)throw Error('Incomplete publication');
 console.log('Privacy checks:',pages,'pages,',images,'images,',pdfs,'approved PDFs,',extracted,'PDF text scans');
