@@ -5,7 +5,8 @@ import Activity from '../components/Activity.astro';
 import Layout from '../layouts/Layout.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import ServiceMap from '../components/ServiceMap.astro';
-import Architecture from '../components/Architecture.astro';
+import PalcoleMap from '../components/PalcoleMap.astro';
+import SocialPreview from '../components/SocialPreview.astro';
 import data from '../data/proyectos.json';
 export function getStaticPaths() {
   return ['palcole','portfolio','tfg'].flatMap(slug => [false,true].map(en => ({
@@ -62,6 +63,7 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
       <span role="status"></span>
       <input hidden readonly aria-label={t('Enlace al proyecto','Project link')}/>
     </div>
+    <SocialPreview slug={slug} title={title}/>
     {tfg ? <>
       <section class="milestones">
         <h2>{t('Evolución del TFG','Project milestones')}</h2>
@@ -101,14 +103,7 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
         <p>{t('Implementé y probé la compra en Java con Spring Boot. En Astro trabajé en la pantalla donde el comprador revisa y confirma la reserva.','I implemented and tested purchases in Java with Spring Boot. In Astro I worked on the screen where buyers review and confirm a reservation.')}</p>
         <a href="https://github.com/Student-Pocket-Loop/palcole-backend/commit/14bfd0ca90dcf0448dc6e9176e3454e39aa2e1da">{t('Ver el cambio en GitHub','View my commit on GitHub')} ↗</a>
       </aside>
-      <div class="diagram">
-        <h3>{t('Cómo se reparte el trabajo','How the application fits together')}</h3>
-        <Architecture nodes={[
-          ['Astro + React','Astro presenta el mercado y el buzón. El equipo de administración gestiona la plataforma desde React.','Astro renders the marketplace and inbox. Administrators manage the platform in React.'],
-          ['Spring Boot','La API identifica al usuario mediante JWT y comprueba quién puede reservar o confirmar una entrega.','The API identifies users with JWT and checks who can reserve an item or confirm receipt.'],
-          ['MySQL','Los artículos, las transacciones y las reseñas se relacionan para conservar el historial de cada compra.','Items, transactions and reviews are linked to preserve each purchase history.']
-        ]}/>
-      </div>
+      <PalcoleMap/>
       <PalcoleGallery en={en}/>
     </>}
     {slug==='portfolio' && <section id="metrics" data-url={base+'/metrics.json'}>
@@ -207,8 +202,6 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
   .sequence li { position:relative; border-left:1px solid var(--rule); padding:0 0 1.4rem 1.6rem }
   .sequence li::before { content:''; position:absolute; left:-.4rem; top:.4rem; border-radius:50%; width:.75rem; height:.75rem; background:var(--olive) }
   .sequence b { color:var(--olive); font:1rem var(--mono) }
-  .diagram { border-radius:1rem; padding:1.3rem; background:var(--night); color:white }
-  .diagram :global(p) { color:var(--sage) }
   .preview img { width:100%; height:auto; border-radius:1rem; display:block; margin-top:2rem; cursor:zoom-in }
   footer { flex-wrap:wrap; border-top:1px solid var(--rule) }
   footer a, #metrics a { color:var(--olive); font-weight:600 }

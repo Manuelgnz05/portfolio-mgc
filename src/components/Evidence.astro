@@ -1,0 +1,28 @@
+---
+import Pair from './Pair.astro';
+const en=/\/en(?:\/|$)/.test(Astro.url.pathname);
+const proof=[
+ ['Compra en PalCole','PalCole checkout','Implementé la compra en Spring Boot y trabajé en la confirmación en Astro.','I implemented purchases in Spring Boot and worked on the Astro checkout.','Código de compra','Purchase code','https://github.com/Student-Pocket-Loop/palcole-backend/commit/14bfd0ca90dcf0448dc6e9176e3454e39aa2e1da'],
+ ['Pruebas visuales','Visual tests','Automaticé la comparación de las portadas en español e inglés en seis anchos de pantalla, de 360 a 1440 px.','I automated comparisons between the Spanish and English homepages at six widths from 360 to 1440 px.','Pruebas en GitHub','Tests on GitHub','https://github.com/Manuelgnz05/portfolio-mgc/blob/main/tests/portfolio.mjs'],
+ ['Diseño del TFG','Final project design','Documenté la propuesta y los diagramas de una plataforma de APIs por suscripción. El proyecto está en fase de diseño.','I documented the proposal and diagrams for a subscription API platform. The project is in the design phase.','Documentación','Documentation','https://github.com/Manuelgnz05/documentos-TFG']
+];
+---
+<section class="evidence" aria-labelledby="logros">
+  <h2 id="logros"><Pair es="Logros técnicos" en="Technical highlights"/></h2>
+  <div>{proof.map(([es,uk,text,translation,label,english,url])=>
+    <article>
+      <h3><Pair es={es} en={uk}/></h3>
+      <p><Pair es={text} en={translation}/></p>
+      <a href={url}>{en?english:label} ↗</a>
+    </article>
+  )}</div>
+</section>
+<style>
+  .evidence{margin-top:clamp(3rem,6vw,5rem)}
+  div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem}
+  article{display:flex;flex-direction:column;border-top:2px solid var(--olive);padding-top:1.2rem}
+  p{margin:1rem 0 1.3rem}
+  a{font-weight:600;color:var(--olive);margin-top:auto;align-self:start}
+  @media(max-width:850px){div{grid-template-columns:1fr}}
+  @media print{.evidence{display:none!important}}
+</style>

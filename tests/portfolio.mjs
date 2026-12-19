@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { mkdir, copyFile } from 'node:fs/promises';
 
-const root = 'http://127.0.0.1:8765/portfolio-mgc/';
+const base=process.env.MGC_SITE_URL?'/':'/portfolio-mgc/';
+const root='http://127.0.0.1:8765'+base;
+const publicRoot=process.env.MGC_SITE_URL?new URL('/',process.env.MGC_SITE_URL).href:'https://manuelgnz05.github.io/portfolio-mgc/';
 const browser = await chromium.launch({channel:'chrome'});
 const endpoints = ['','en/'];
 const errors = [];
@@ -11,7 +13,7 @@ let mediaReady=false;
 
 async function open(width, path) {
   const page = await browser.newPage({
-    viewport:{width,height:width < 700 ? 844 : 730},
+    locale:'es-ES',viewport:{width,height:width < 700 ? 844 : 730},
     reducedMotion:'reduce',colorScheme:'light'
   });
   page.setDefaultTimeout(12000);
@@ -29,11 +31,34 @@ async function open(width, path) {
 
 async function capture(page,file,element=page) {
   await element.screenshot({path:'dist/'+file, animations:'disabled'});
-  await copyFile('dist/'+file,'.preview/portfolio-mgc/'+file);
+  await copyFile('dist/'+file,'.preview'+base+file);
 }
 
 try {
   await mkdir('reports',{recursive:true});
+  const first=await browser.newPage({locale:'en-GB',reducedMotion:'reduce'});
+  first.setDefaultTimeout(10000);
+  await first.goto(root,{waitUntil:'commit'});
+  await first.waitForURL(root+'en/');
+  await first.locator('.lang').click();
+  await first.waitForFunction(()=>document.documentElement.lang==='es');
+  await first.goto(root);
+  assert.equal(await first.locator('html').getAttribute('lang'),'es');
+  await first.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+  await first.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  // Simulate network loss inside this isolated browser context only.
+  const worker=first.context().serviceWorkers()[0];
+  await worker.evaluate(()=>{self.originalFetch=self.fetch;self.fetch=()=>Promise.reject(new TypeError('Offline'))});
+  for(const path of endpoints){
+    const res=await first.goto(root+path+'recruiter/');
+    assert.equal(res.status(),503);
+    assert.equal(await first.locator('html').getAttribute('lang'),path?'en':'es');
+    assert.ok(await first.locator('main a').first().isVisible());
+  }
+  await worker.evaluate(()=>{self.fetch=self.originalFetch});
+  await first.locator('main a').first().click();
+  await first.locator('main h1').filter({hasText:'Manuel'}).waitFor();
+  await first.close();
   for (const path of endpoints) {
     const lang = path?'en':'es';
     const page = await open(1200,path);
@@ -45,6 +70,15 @@ try {
     await page.emulateMedia({media:'screen'});
     assert.equal(await page.locator('html').getAttribute('lang'),lang);
     assert.ok((await page.locator('#inicio a[href$=".pdf"]').getAttribute('href')).endsWith('CV-'+lang.toUpperCase()+'.pdf'));
+    const recruit=await browser.newPage({locale:'es-ES',viewport:{width:360,height:800}});
+    await recruit.goto(root+path+'recruiter/');
+    assert.equal(await recruit.locator('html').getAttribute('lang'),lang);
+    assert.equal(await recruit.locator('main article').count(),3);
+    assert.equal(await recruit.locator('[data-cv]').getAttribute('href'),base+'CV-'+lang.toUpperCase()+'.pdf');
+    assert.equal(await recruit.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    assert.equal(await recruit.locator('link[rel=canonical]').getAttribute('href'),publicRoot+path+'recruiter/');
+    await recruit.close();
+    assert.equal(await page.locator('.evidence article a').count(),3);
     const projects = page.locator('#proyectos');
     assert.deepEqual(await projects.locator('article > h3').allTextContents(), ['PalCole','Portfolio MGC',path?'Subscription API marketplace':'Catálogo de APIs por suscripción']);
     const links = await projects.locator('a[href*="github.com/"]').evaluateAll(nodes => nodes.map(a=>a.href));
@@ -127,19 +161,25 @@ try {
   execFileSync(process.execPath,['media.mjs','--thumbnails'],{stdio:'inherit'});
   for(const lang of ['es','en']) for(const prefix of ['mobile','portfolio']) for(const w of [480,720,960]){
     const file=prefix+'-'+lang+'-'+w+'.webp';
-    await copyFile('dist/'+file,'.preview/portfolio-mgc/'+file);
+    await copyFile('dist/'+file,'.preview'+base+file);
   }
   mediaReady=true;
   const external=new Set();
   const checked=new Set();
   for(const path of endpoints) for(const slug of ['', 'projects/palcole/', 'projects/portfolio/', 'projects/tfg/']){
-    const page=await browser.newPage({viewport:{width:360,height:800}});
+    const page=await browser.newPage({locale:'es-ES',viewport:{width:360,height:800}});
     page.on('pageerror', e=>errors.push(e.message));
     // The audit runs after this test. Exercise the no-report state first.
     await page.route('**/metrics.json',r=>r.abort());
     const response=await page.goto(root+path+slug);
     assert.ok(response.ok());
     assert.equal(await page.locator('#try-palcole, #palcole, [src*="/demo-"]').count(),0);
+    await page.locator('.social-preview summary').click();
+    const card=page.locator('.social-preview img');
+    await card.evaluate(img=>{img.loading='eager';return img.decode()});
+    const og=await page.locator('meta[property="og:image"]').getAttribute('content');
+    assert.equal(new URL(og).pathname,await card.getAttribute('src'));
+    await page.locator('.social-preview summary').click();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,path+slug);
     for(const entry of await page.locator('.activity').all()){
       assert.match(await entry.innerText(),path?/Latest change/:/Último cambio/);
@@ -151,9 +191,13 @@ try {
         Object.defineProperty(navigator,'clipboard',{value:{writeText:async url=>window.copiedUrl=url},configurable:true});
       });
       await page.locator('.share button').click();
-      assert.equal(await page.evaluate(()=>window.copiedUrl),'https://manuelgnz05.github.io/portfolio-mgc/'+path+slug);
+      assert.equal(await page.evaluate(()=>window.copiedUrl),publicRoot+path+slug);
     }
     if(slug==='projects/palcole/'){
+      assert.ok(await page.locator('#pal-map').isVisible());
+      await page.locator('figure[aria-labelledby=pal-map] summary').focus();
+      await page.keyboard.press('Enter');
+      assert.ok(await page.locator('figure[aria-labelledby=pal-map] ol').isVisible());
       const shots=page.locator('.shots [data-zoom]');
       assert.equal(await shots.count(),4);
       assert.match(await shots.first().getAttribute('href'),/-mobile.webp$/);

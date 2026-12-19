@@ -30,11 +30,20 @@ const links = [
     const controller = new AbortController();
     const {signal} = controller;
     function menu(show: boolean) {
+      if(show)requestAnimationFrame(()=>nav.querySelector('a')?.focus());
       open.setAttribute('aria-expanded', String(show));
       nav.classList.toggle('visible', show);
     }
     open.onclick = () => menu(!nav.classList.contains('visible'));
-    nav.addEventListener('click', () => menu(false));
+    nav.addEventListener('click', event => {
+      const link=(event.target as Element).closest<HTMLAnchorElement>('a');
+      menu(false);
+      if(link){
+        const section=document.getElementById(link.hash.slice(1));
+        section?.setAttribute('tabindex','-1');
+        section?.focus({preventScroll:true});
+      }
+    });
     document.addEventListener('click', e => {
       if (e.target !== open) menu(false);
     },{signal});

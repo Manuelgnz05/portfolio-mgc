@@ -15,6 +15,13 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
     document.querySelectorAll('.architecture').forEach(diagram => {
       const buttons = diagram.querySelectorAll('button');
       const notes = diagram.querySelectorAll('p');
+      buttons.forEach((button,index)=>button.onkeydown=event=>{
+        if(!['ArrowLeft','ArrowUp','ArrowDown','ArrowRight','Home','End'].includes(event.key))return;
+        event.preventDefault();
+        const step=['ArrowLeft','ArrowUp'].includes(event.key)?-1:1;
+        const i=event.key==='Home'?0:event.key==='End'?buttons.length-1:(index+step+buttons.length)%buttons.length;
+        buttons[i].focus();buttons[i].click();
+      });
       buttons.forEach((button,index) => button.onclick = () => {
         buttons.forEach((item,i) => item.setAttribute('aria-pressed',String(i===index)));
         notes.forEach((item,i) => item.hidden = index !== i);

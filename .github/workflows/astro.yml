@@ -11,6 +11,9 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  MGC_SITE_URL: ${{ vars.MGC_SITE_URL }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -40,16 +43,18 @@ jobs:
       - name: Playwright, previews and Lighthouse
         run: |
           set -euo pipefail
-          mkdir -p .preview/portfolio-mgc reports
-          cp -R dist/. .preview/portfolio-mgc/
+          base=/portfolio-mgc/
+          if [ -n "$MGC_SITE_URL" ]; then base=/; fi
+          mkdir -p ".preview$base" reports
+          cp -R dist/. ".preview$base"
           python3 -m http.server 8765 --bind 127.0.0.1 --directory .preview &
           server=$!
           trap 'kill "$server"' EXIT
-          url=http://127.0.0.1:8765/portfolio-mgc/
+          url=http://127.0.0.1:8765$base
           curl -fsS --retry 5 --retry-connrefused "$url" >/dev/null
           node "$RUNNER_TEMP/qa/portfolio.mjs"
           for lang in es en; do
-            page="$url"
+            page="${url}?lang=es"
             if [ "$lang" = en ]; then page="${url}en/"; fi
             "$RUNNER_TEMP/qa/node_modules/.bin/lighthouse" "$page" --quiet \
               --chrome-flags="--headless --disable-gpu" --output=html --output=json \

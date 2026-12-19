@@ -4,19 +4,30 @@ import { ClientRouter } from "astro:transitions";
 const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const analytics = import.meta.env.PUBLIC_GOATCOUNTER_SITE;
-const { missing = false, project, summary, slug } = Astro.props;
+const { missing = false, project, summary, slug, recruiter } = Astro.props;
 const home = new URL(base+'/', Astro.site);
 const title = project ? project + ' · Manuel González Caballero' : missing ? '404 · MGC' : 'Manuel González Caballero · '+(en?'Full-stack developer':'Desarrollador full stack')+' | Java · Spring Boot';
 const description = summary ?? (en
   ? 'Full-stack developer in Seville. Explore my Java and Spring Boot projects, work at NTT DATA and contribution to PalCole.'
   : 'Desarrollador full stack en Sevilla. Conoce mis proyectos con Java y Spring Boot, mi experiencia en NTT DATA y mi aportación a PalCole.');
-const route = slug ? 'projects/'+slug+'/' : '';
+const route = recruiter ? 'recruiter/' : slug ? 'projects/'+slug+'/' : '';
 const image = new URL('share-'+(slug || 'mgc')+'-'+(en?'en':'es')+'.jpg',home);
 const canonical = new URL((en?'en/':'')+route,home);
 ---
 <!doctype html>
 <html lang={en?'en':'es'}>
   <head>
+    {!en && !route && !missing && <script is:inline data-home={home.pathname}>
+      try {
+        const path=document.currentScript.dataset.home;
+        if(location.pathname===path && !location.hash && !location.search){
+          const saved=localStorage.getItem('mgc-lang');
+          const lang=saved || (/^en(-|$)/i.test(navigator.language)?'en':'es');
+          if(!saved)localStorage.setItem('mgc-lang',lang);
+          if(lang==='en')location.replace(path+'en/');
+        }
+      } catch {}
+    </script>}
     <ClientRouter fallback="swap" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -61,6 +72,16 @@ const canonical = new URL((en?'en/':'')+route,home);
     <slot />
     <Viewer />
     <script>
+      document.addEventListener('click',e=>{
+        const link=(e.target as Element).closest<HTMLAnchorElement>('a.lang');
+        if(link&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+          try{localStorage.setItem('mgc-lang',link.hreflang)}catch{}
+        }
+      },true);
+      if(import.meta.env.PROD && 'serviceWorker' in navigator){
+        const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
+        navigator.serviceWorker.register(base+'offline-worker.js',{scope:base}).catch(()=>{});
+      }
       document.addEventListener('astro:before-swap', event => {
         const next = (event as Event & {newDocument:Document}).newDocument;
         next.documentElement.dataset.theme = document.documentElement.dataset.theme || 'light';
@@ -129,7 +150,15 @@ const canonical = new URL((en?'en/':'')+route,home);
   body:has(dialog[open]) { overflow:hidden }
   .skip { position: fixed; top: -100px; left: 1rem; z-index: 20; background: var(--paper); padding: .8rem }
   .skip:focus { top: 1rem }
+  :where(a,button,summary,input,textarea):focus-visible{scroll-margin-block:6rem}
   .button:focus-visible { outline-color: var(--olive) }
+  #proyectos :focus-visible,.map :focus-visible{outline-color:var(--sage)}
+  :focus-visible{outline-offset:4px}
+  @media(prefers-reduced-motion:no-preference){
+    html.switching::view-transition-old(root){animation:none}
+    html.switching::view-transition-new(root){animation:unveil .36s ease-out both}
+    @keyframes unveil{from{clip-path:circle(0 at var(--x) var(--y))}to{clip-path:circle(150vmax at var(--x) var(--y))}}
+  }
   :root {
     --paper: #f7f7f2;
     --ink: #232720;

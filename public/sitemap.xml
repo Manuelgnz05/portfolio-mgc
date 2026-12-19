@@ -40,4 +40,14 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://manuelgnz05.github.io/portfolio-mgc/projects/tfg/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://manuelgnz05.github.io/portfolio-mgc/en/projects/tfg/" />
   </url>
+  <url>
+    <loc>https://manuelgnz05.github.io/portfolio-mgc/recruiter/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://manuelgnz05.github.io/portfolio-mgc/recruiter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://manuelgnz05.github.io/portfolio-mgc/en/recruiter/" />
+  </url>
+  <url>
+    <loc>https://manuelgnz05.github.io/portfolio-mgc/en/recruiter/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://manuelgnz05.github.io/portfolio-mgc/recruiter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://manuelgnz05.github.io/portfolio-mgc/en/recruiter/" />
+  </url>
 </urlset>

@@ -3,7 +3,7 @@ import { icons } from './icons';
 interface Props { name: string; items: string[] }
 const { name, items } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/,'') + (/\/en\/?$/.test(Astro.url.pathname)?'/en/':'/')+'projects/';
-const links:Record<string,string> = {'Java 8':'#experiencia',Angular:'#experiencia',PostgreSQL:'#experiencia',MongoDB:'#experiencia','Spring Boot':base+'palcole/',React:base+'palcole/',MySQL:base+'palcole/',Astro:base+'portfolio/',TypeScript:base+'portfolio/','GitHub Actions':base+'portfolio/'};
+const links:Record<string,string> = {'JavaScript':base+'portfolio/',HTML5:base+'portfolio/',CSS3:base+'portfolio/',Git:base+'portfolio/',SQL:'#experiencia','Java 8':'#experiencia',Angular:'#experiencia',PostgreSQL:'#experiencia',MongoDB:'#experiencia','Spring Boot':base+'palcole/',React:base+'palcole/',MySQL:base+'palcole/',Astro:base+'portfolio/',TypeScript:base+'portfolio/','GitHub Actions':base+'portfolio/'};
 const names: Record<string,string> = {
   'Java 8':'java', 'Spring Boot':'spring', 'SQL':'azuresqldatabase'
 };

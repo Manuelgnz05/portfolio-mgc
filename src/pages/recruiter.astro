@@ -1,0 +1,78 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import QuickNav from '../components/QuickNav.astro';
+import Pair from '../components/Pair.astro';
+import jobs from '../data/experiencia.json';
+const en=/\/en\//.test(Astro.url.pathname);
+const t=(es:string,uk:string)=>en?uk:es;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const home=base+(en?'/en/':'/');
+const title=t('Perfil para selección','Recruiter overview');
+const projects=[
+ ['palcole','PalCole','Implementé la compra en Spring Boot y colaboré en la confirmación en Astro.','I implemented purchases in Spring Boot and helped build the Astro checkout.'],
+ ['portfolio','Portfolio MGC','Desarrollé esta web bilingüe y automaticé las pruebas con Playwright y GitHub Actions.','I built this bilingual site and automated tests with Playwright and GitHub Actions.'],
+ ['tfg',t('TFG · En diseño','Final project · Design phase'),'Diseño una plataforma de APIs con siete servicios y datos independientes.','I’m designing an API marketplace with seven services and independent data stores.']
+];
+---
+<Layout project={title} recruiter>
+  <header class="wrap">
+    <a href={home}>← {t('Portfolio completo','Full portfolio')}</a>
+    <a class="lang" hreflang={en?'es':'en'} href={base+(en?'/':'/en/')+'recruiter/'}>{en?'ES':'EN'}</a>
+    <QuickNav/><ThemeToggle/>
+  </header>
+  <main class="wrap" id="content">
+    <div class="profile">
+      <img src={base+'/manuel-360.webp'} alt="" width="140" height="140"/>
+      <div>
+        <p class="label">{title}</p>
+        <h1>Manuel González Caballero</h1>
+        <p><Pair es="Desarrollador full stack · Sevilla" en="Full-stack developer · Seville"/></p>
+      </div>
+    </div>
+    <div class="actions">
+      <a data-cv download data-astro-reload class="button primary" href={base+'/CV-'+(en?'EN':'ES')+'.pdf'}>{t('Descargar CV','Download CV')} ↓</a>
+      <a class="button" href={home+'#contacto'}>{t('Contacto','Contact')} →</a>
+      <a href="mailto:manuelgonzalezcaballero05@gmail.com">manuelgonzalezcaballero05@gmail.com</a>
+    </div>
+    <div class="grid">
+      <section>
+        <h2>{t('Experiencia','Experience')}</h2>
+        <h3>{jobs[0].company} · {jobs[0].date}</h3>
+        <p><Pair es="Programo lógica de negocio en Java 8 y componentes en Angular. Modelo y optimizo bases de datos PostgreSQL y trabajo con MongoDB." en="I write business logic in Java 8 and build Angular components. I design and optimise PostgreSQL databases and work with MongoDB."/></p>
+        <h3><Pair es="Profesor particular · 2025–2026" en="Private tutor · 2025–2026"/></h3>
+        <p><Pair es="Impartí clases individuales de programación." en="I taught programming in one-to-one sessions."/></p>
+        <h2><Pair es="Formación e idiomas" en="Education and languages"/></h2>
+        <p><Pair es="2.º de DAW · Santa Joaquina de Vedruna" en="Web Application Development, year 2 · Santa Joaquina de Vedruna"/></p>
+        <p><Pair es="Español nativo · Inglés intermedio" en="Native Spanish · Intermediate English"/></p>
+      </section>
+      <section>
+        <h2>{t('Proyectos','Projects')}</h2>
+        {projects.map(([slug,name,es,uk])=><article>
+          <h3><a href={home+'projects/'+slug+'/'}>{name} ↗</a></h3>
+          <p><Pair es={es} en={uk}/></p>
+        </article>)}
+        <a class="evidence-link" href={home+'#logros'}>{t('Ver logros técnicos','Technical highlights')} →</a>
+      </section>
+    </div>
+  </main>
+</Layout>
+<style>
+  .wrap{max-width:1020px}
+  header,.actions,.profile{display:flex;align-items:center;gap:1.2rem}
+  header{padding:1.1rem 0;border-bottom:1px solid var(--rule)}
+  .lang{margin-left:auto}
+  .profile{margin:2.5rem 0 1.5rem}
+  img{border-radius:50%;width:clamp(76px,11vw,132px);height:auto}
+  h1{font-size:clamp(2rem,4.6vw,4rem);margin-bottom:.55rem}
+  .label{margin-bottom:.4rem}
+  .actions{flex-wrap:wrap;margin-bottom:2rem;overflow-wrap:anywhere}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem;padding-bottom:3rem}
+  section{border-top:2px solid var(--olive)}
+  h2{font-size:2rem;margin:1.35rem 0 1rem}
+  h3{margin:1.1rem 0 .4rem;font-size:1.45rem}
+  section a{color:var(--olive)}
+  .evidence-link{display:inline-block;margin-top:1rem;font-weight:bold}
+  @media(max-width:760px){.grid{grid-template-columns:1fr;gap:2rem}header,.actions,.profile{gap:.65rem}.actions a{font-size:.9rem}.button{padding:.75rem 1rem}.profile{flex-wrap:wrap}}
+  @media print{header,.button,.evidence-link{display:none}.grid{grid-template-columns:1fr 1fr}.profile{margin-top:0}}
+</style>

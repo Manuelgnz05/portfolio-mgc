@@ -1,0 +1,23 @@
+---
+const en=/\/en(?:\/|$)/.test(Astro.url.pathname);
+const {slug='mgc',title='Manuel González Caballero'}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const image=base+'/share-'+slug+'-'+(en?'en':'es')+'.jpg';
+---
+<details class="social-preview">
+  <summary>{en?'LinkedIn preview':'Vista previa en LinkedIn'}</summary>
+  <figure>
+    <img src={image} alt={title} width="1200" height="630" loading="lazy"/>
+    <figcaption>{title}{slug!=='mgc'?' · Manuel González Caballero':''}<small>{Astro.site?.hostname}</small></figcaption>
+  </figure>
+  <p>{en?'Approximate preview. LinkedIn may crop or cache the image.':'Vista orientativa. LinkedIn puede recortar la imagen o guardar una versión anterior.'}</p>
+</details>
+<style>
+  details{max-width:min(100%,520px);margin:1rem 0;color:var(--ink)}
+  summary{cursor:pointer;font-size:.95rem;font-weight:600;color:var(--olive);padding:.5rem 0}
+  figure{border:1px solid var(--rule);border-radius:.7rem;overflow:hidden;background:var(--tint);margin:.6rem 0}
+  img{width:100%;height:auto;display:block}
+  figcaption{padding:.8rem 1rem;font-weight:bold}
+  small{display:block;color:var(--muted);font-weight:400}
+  p{font-size:.86rem}
+</style>

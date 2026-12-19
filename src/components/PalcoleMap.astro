@@ -1,0 +1,45 @@
+---
+const en=/\/en\//.test(Astro.url.pathname);
+const t=(es:string,uk:string)=>en?uk:es;
+const clients=[
+ ['Astro',t('Mercado, buzón y perfil','Market, inbox and profile')],
+ ['React',t('Panel de administración','Administration panel')]
+];
+---
+<figure aria-labelledby="pal-map">
+  <figcaption id="pal-map">{t('Arquitectura de PalCole','PalCole architecture')}</figcaption>
+  <div class="clients">{clients.map(([title,body])=><div><b>{title}</b>{body}</div>)}</div>
+  <span>↕ &nbsp; HTTP · JSON &nbsp; ↕</span>
+  <div class="api"><b>Java · Spring Boot</b>
+    <p>{t('API REST · Autenticación con JWT y permisos por rol','REST API · JWT authentication and role permissions')}</p>
+    <ul>{[t('Usuarios','Users'),t('Artículos','Items'),t('Reservas','Reservations'),t('Mensajes','Messages'),t('Reseñas','Reviews')].map(label=><li>{label}</li>)}</ul>
+  </div>
+  <span>↕ &nbsp; SQL</span>
+  <div class="db"><b>MySQL</b>{t('Datos de usuarios, catálogo y operaciones','User, catalogue and transaction data')}</div>
+  <details>
+    <summary>{t('Seguir una reserva de principio a fin','Follow a reservation from start to finish')}</summary>
+    <ol>
+      <li>{t('El comprador revisa el artículo y confirma la reserva en Astro.','The buyer reviews the item and confirms the reservation in Astro.')}</li>
+      <li>{t('Spring Boot identifica al comprador y comprueba la disponibilidad del artículo.','Spring Boot identifies the buyer and checks availability.')}</li>
+      <li>{t('El backend registra la reserva y cambia el estado del artículo en MySQL.','The backend records the reservation and updates the item status in MySQL.')}</li>
+      <li>{t('Cuando el comprador confirma la entrega, la API permite valorar al vendedor.','Once the buyer confirms receipt, the API allows a seller review.')}</li>
+    </ol>
+  </details>
+</figure>
+<style>
+  figure{background:var(--night);color:#f7f7f2;border-radius:1rem;padding:clamp(1rem,3vw,2rem);text-align:center}
+  figcaption{font:clamp(1.7rem,4vw,2.4rem) var(--serif);margin-bottom:1.5rem}
+  .clients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+  .clients div,.api,.db{background:#323d31;border:1px solid #87937c;border-radius:.9rem;padding:1rem;overflow-wrap:anywhere}
+  b{display:block;color:var(--sage);font:600 1.05rem var(--mono);margin-bottom:.4rem}
+  span{display:block;color:var(--sage);padding:.7rem;font:1rem var(--mono)}
+  .api{background:#e8ecdf}.api b,.api p{color:#222820;margin-inline:auto}
+  ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;margin:.75rem 0 0}
+  ul li{background:#303c2c;color:white;border-radius:.4rem;padding:.2rem .55rem;font-size:.9rem}
+  .db{max-width:28rem;margin:auto}
+  details{text-align:left;margin-top:1.5rem}
+  summary{cursor:pointer;color:var(--sage);font-weight:600}
+  li+li{margin-block:0}
+  ol li{padding:.35rem 0}
+  @media(max-width:480px){.clients div{font-size:.87rem;padding:.8rem .35rem}}
+</style>

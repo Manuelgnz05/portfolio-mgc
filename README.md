@@ -67,3 +67,15 @@ Cada idioma incluye páginas de PalCole, Portfolio MGC y el TFG en `projects/{pa
 La ficha de PalCole incluye ocho capturas estáticas (cuatro de escritorio y cuatro de móvil) de las aplicaciones originales en `public/palcole/`. Se tomaron con datos de prueba y con el modo de desarrollo del panel de administración. La galería admite teclado y gestos táctiles. Las imágenes de producto se generaron con IA. Al renovarlas, conserva los nombres de archivo y comprueba que las imágenes no contengan datos personales.
 
 Ejecuta `npm run dev -- --background` o `npm run build` con conexión a Internet. El paso previo genera fotos adaptadas y portadas sociales con Sharp y descarga los dos CV públicos del perfil. GitHub Actions añade las capturas y las métricas de Lighthouse. La versión para imprimir se genera desde la portada en el idioma seleccionado. Las pruebas verifican que cabe en un A4, comprueban los tres escenarios de consumo del TFG y validan el enlace para compartir cada proyecto. Las pruebas bloquean el despliegue ante enlaces internos rotos y avisan de respuestas externas que requieren revisión.
+
+## Perfil para selección y navegación
+
+Las rutas `recruiter/` y `en/recruiter/` presentan la experiencia, los tres proyectos, la formación, los idiomas, el correo y el CV. En la portada, «Logros técnicos» enlaza al código y la documentación públicos. Las tecnologías se enlazan únicamente cuando hay un ejemplo de uso identificado. La vista orientativa de LinkedIn usa la imagen Open Graph de la página.
+
+La primera entrada a la raíz sin parámetros ni fragmento usa inglés si el navegador lo tiene como idioma principal. El resto de los idiomas abre español. El selector guarda la elección manual en `mgc-lang`. Las rutas de proyecto y los enlaces directos a secciones respetan su idioma. El cambio de tema respeta la preferencia de movimiento reducido. Las flechas, Inicio y Fin permiten recorrer los componentes de arquitectura.
+
+Tras la primera visita, el service worker devuelve una página de recuperación en el idioma de la ruta cuando falla la red durante una navegación. No guarda mensajes, documentos ni el historial de páginas.
+
+## Dominio opcional
+
+Sin la variable `MGC_SITE_URL`, se utiliza GitHub Pages en `/portfolio-mgc/`. Para migrar a un dominio propio, configura primero la propiedad y los DNS en Pages. Define después esa variable de Actions con el origen HTTPS del sitio sin subrutas y ejecuta el flujo. La compilación adapta la ruta base, el sitemap y robots.txt. La variable por sí sola no registra el dominio ni cambia los DNS.
