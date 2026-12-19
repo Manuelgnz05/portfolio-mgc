@@ -207,11 +207,11 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
   @media(prefers-reduced-motion:no-preference){.next b{transition:transform .2s}.next:hover b{transform:translateX(.35rem)}}
   header,footer { display:flex; gap:1.4rem; align-items:center; padding:1.4rem 0; border-bottom:1px solid var(--rule) }
   .lang { margin-left:auto }
-  main { max-width:900px; padding-block:clamp(3rem,7vw,6rem) }
+  main { max-width:900px; padding-block:var(--section) }
   h1 { font-size:clamp(2.6rem,7vw,5.6rem); max-width:19ch }
-  h2 { font-size:clamp(2rem,4vw,3rem); margin:3.4rem 0 1.2rem }
-  .lead { font-size:clamp(1.1rem,1.8vw,1.35rem); margin:1.3rem 0 2rem }
-  article { display:grid; grid-template-columns:1fr 1.6fr; gap:1rem; border-top:1px solid var(--rule); padding:2rem 0 }
+  h2 { font-size:var(--subheading); margin:clamp(2.4rem,5vw,3.4rem) 0 1.2rem }
+  .lead { font-size:var(--lead); margin:1.3rem 0 var(--space) }
+  article { display:grid; grid-template-columns:1fr 1.6fr; gap:1rem; border-top:1px solid var(--rule); padding:var(--space) 0 }
   span { font:1rem var(--mono); color:var(--olive) }
   dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); gap:.7rem; margin-block:1.6rem }
   dl div { background:var(--tint); padding:1rem; border-radius:.7rem }

@@ -104,5 +104,9 @@
     "es": "9838c019b1e1f2bb1578de895b3aa8d03bc357d6",
     "en": "17b4bda84ff2c96911cb9994ce3b8f83a29e8891"
   },
-  "school": "Santa Joaquina de Vedruna"
+  "school": "Santa Joaquina de Vedruna",
+  "goal": {
+    "es": "Quiero crecer como desarrollador backend con Java y Spring Boot, diseñar APIs y aprender a probarlas en equipo.",
+    "en": "I want to grow as a Java and Spring Boot backend developer, designing APIs and learning how to test them with a team."
+  }
 }

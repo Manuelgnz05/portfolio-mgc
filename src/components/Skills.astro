@@ -9,6 +9,7 @@ const rows = en ? skills.map(skill => ({...skill, name: skill.name === 'Datos' ?
 <section class="wrap" id="skills">
   <p class="label">03 / {en?'Web development':'Desarrollo web'}</p>
   <h2>{en?'Tech stack':'Tecnologías'}</h2>
+  <p class="guide"><Pair es="Cada enlace lleva a un ejemplo de uso en un proyecto o en mis prácticas." en="Follow a link to see how I used the technology in a project or during my internship."/></p>
   {rows.map(skill => <Skill {...skill} />)}
   <div class="learning">
     <h3><Pair es="Ahora estoy aprendiendo" en="What I’m learning"/></h3>
@@ -16,4 +17,4 @@ const rows = en ? skills.map(skill => ({...skill, name: skill.name === 'Datos' ?
     <a href={root+(en?'/en/':'/')+'projects/tfg/'}><Pair es="Ver el diseño del TFG" en="Explore the design"/> →</a>
   </div>
 </section>
-<style>.learning { padding:1.6rem; background:var(--tint); border-radius:1rem } .learning p { margin:1rem 0 } a { font-weight:600; color:var(--olive) } section { padding-bottom: 4rem }</style>
+<style>@media print{.guide{display:none}} .guide{margin:0 0 var(--space)} .learning { padding:1.6rem; background:var(--tint); border-radius:1rem } .learning p { margin:1rem 0 } a { font-weight:600; color:var(--olive) } section { padding-bottom: 4rem }</style>

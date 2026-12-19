@@ -1,4 +1,5 @@
 ---
+import profile from '../data/perfil.json';
 import Pair from './Pair.astro';
 import Method from './Method.astro';
 import Evidence from './Evidence.astro';
@@ -12,6 +13,10 @@ const en = /\/en\/?$/.test(Astro.url.pathname);
     <div>
       <p><Pair es="Me gusta seguir una acción desde el botón hasta la base de datos. En PalCole, por ejemplo, tuve que decidir qué debía pasar entre reservar un libro y confirmar que había llegado a manos del comprador." en="I like following a user action from the button to the database. In PalCole, that meant figuring out what should happen between reserving a book and confirming the buyer had received it."/></p>
       <p><Pair es="Dar clases de programación me enseñó a explicar cada decisión paso a paso. Ahora diseño un catálogo de APIs para mi proyecto final." en="Tutoring taught me to explain programming decisions step by step. I’m now designing an API marketplace for my final project."/></p>
+      <div class="goal">
+        <h3><Pair es="Objetivo profesional" en="Career goal"/></h3>
+        <p><Pair {...profile.goal}/></p>
+      </div>
       <a href="#contacto"><Pair es="Hablemos" en="Get in touch"/> →</a>
     </div>
   </section>
@@ -24,6 +29,8 @@ const en = /\/en\/?$/.test(Astro.url.pathname);
   <Method/>
 </section>
 <style>
+  .goal{margin:var(--space) 0;padding-left:1.2rem;border-left:3px solid var(--olive)}
+  .goal h3{margin-bottom:.55rem}
   .about{display:grid;grid-template-columns:1fr 2fr;gap:1rem;padding-bottom:clamp(2rem,5vw,4rem);margin-bottom:clamp(2rem,5vw,4rem);border-bottom:1px solid var(--rule)}
   .about p{font-size:clamp(1rem,1.35vw,1.16rem);margin-bottom:1rem}
   .about a{color:var(--olive);font-weight:600}

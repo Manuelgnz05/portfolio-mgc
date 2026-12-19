@@ -22,7 +22,7 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
 <script>
   document.addEventListener('astro:page-load',()=>{
     const viewer=document.querySelector<HTMLDialogElement>('#viewer')!;
-    const media=viewer.querySelector('#media')!;
+    const media=viewer.querySelector<HTMLElement>('#media')!;
     const paging=viewer.querySelector<HTMLElement>('.paging')!;
     const slides=Array.from(document.querySelectorAll<HTMLAnchorElement>('.shots [data-zoom]'));
     const thumbs=viewer.querySelector<HTMLElement>('.thumbs')!;
@@ -65,6 +65,7 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
     let index=-1;
     function move(step:number){
       if(index<0)return;
+      const previous=media.querySelector('img')?.src;
       magnify(false);
       index=(index+step+slides.length)%slides.length;
       const link=slides[index];
@@ -72,12 +73,25 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
       const img=media.querySelector('img')!;
       img.src=viewer.querySelector('a')!.href=link.getAttribute('href')!;
       viewer.querySelector('strong')!.textContent=img.title=img.alt=link.querySelector('img')!.alt;
+      if(previous!==img.src && matchMedia('(prefers-reduced-motion:no-preference)').matches){
+        img.animate([{opacity:.55},{opacity:1}],{duration:160,easing:'ease-out'});
+      }
       paging.querySelector('span')!.textContent=(index+1)+' / '+slides.length;
     }
     paging.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>move(i?1:-1));
     viewer.onkeydown=e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||viewer.classList.contains('magnified'))return;
+      if(index>=0 && (e.key==='Home'||e.key==='End')){
+        e.preventDefault();move((e.key==='Home'?0:slides.length-1)-index);return;
+      }
       if(index>=0 && ['ArrowLeft','ArrowRight'].includes(e.key)){
         e.preventDefault();move(e.key==='ArrowLeft'?-1:1);
+      }
+    };
+    media.ondblclick=event=>{
+      if(event.target instanceof HTMLImageElement){
+        event.preventDefault();
+        magnify(!viewer.classList.contains('magnified'));
       }
     };
     let start:Touch|undefined;
@@ -97,7 +111,11 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
       if(ownsFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
       expand(false);magnify(false);media.replaceChildren();
     } };
-    viewer.onclick=e=>{if(e.target===viewer) viewer.close()};
+    viewer.onclick=e=>{
+      if(e.target!==viewer)return;
+      const box=viewer.getBoundingClientRect();
+      if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)viewer.close();
+    };
     document.querySelectorAll<HTMLElement>('[data-preview],[data-zoom]').forEach(trigger=>{
       trigger.onclick=e=>{
         if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
@@ -164,5 +182,30 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
   button { font-size:1.6rem; color:inherit; border:0; background:none; cursor:pointer; padding:.3rem .6rem }
   #media :global(img) { display:block; width:100%; height:auto; max-height:76dvh; object-fit:contain; background:#1b2019 }
   #media :global(iframe) { border:0; width:100%; height:76dvh; display:block }
-  :global(.hero figure img) { transition:transform .28s ease-out }
+  :global(html:has(#viewer[open])){overflow:hidden}
+  .tools button,form button{min-height:44px;min-width:44px}
+  form,.tools,.paging,.thumbs{flex-shrink:0}
+  .expanded{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .expanded .thumbs{display:none}
+  .expanded.browsing #media :global(img){height:100%;max-height:none}
+  .expanded.magnified #media :global(img){height:200%}
+  @media(max-width:600px){
+    form{padding:.35rem .55rem}
+    #media-title{min-width:0;overflow-wrap:anywhere}
+    .tools button{padding:.5rem .65rem}
+    .paging{justify-content:space-evenly;gap:.45rem}
+    .paging button{min-width:64px}
+    .thumbs :global(button){width:20vw}
+  }
+  @media(max-height:500px){
+    form{padding:.1rem .65rem}
+    .tools{padding:.1rem}
+    dialog.browsing:not(.magnified) #media :global(img){height:calc(94dvh - 146px)}
+    dialog.expanded.browsing:not(.magnified) #media :global(img){height:100%}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    :global(.hero figure img){transition:transform .28s ease-out}
+    dialog[open]{animation:open-viewer .18s ease-out}
+    @keyframes open-viewer{from{opacity:.65;transform:translateY(4px)}}
+  }
 </style>

@@ -45,9 +45,9 @@ for (const lang of ['es','en']) {
       <path d="M66 144H750 M66 487H750" stroke="#66745f" stroke-width="2"/>
       <g fill="#c6d6a5" font-family="sans-serif" font-size="26">
         <text x="66" y="98" letter-spacing="5">MGC   /   ${lang.toUpperCase()}</text>
-        <text x="66" y="556">${slug==='mgc'?'Java   ·   Spring Boot   ·   Angular':'Manuel González Caballero'}</text>
+        <text x="66" y="556">${slug==='mgc'?profile.stack.join('   ·   '):profile.first+' '+profile.last}</text>
       </g>
-      <g font-family="serif" font-size="68">
+      <g font-family="serif" font-size="${Math.max(...lines.map(line=>line.length))>17?57:66}">
         <text x="63" y="293" fill="#f7f7f2">${lines[0]}</text>
         <text x="63" y="385" font-style="italic" fill="#c6d6a5">${lines[1]}</text>
       </g>
@@ -64,7 +64,7 @@ for (const lang of ['es','en']) {
       .flatten({background:slug==='tfg'?'#222820':'#f7f7f2'}).png().toBuffer();
     if(slug==='portfolio')photo=await sharp(photo).resize(300,400)
       .extend({top:40,bottom:40,left:30,right:30,background:'#f7f7f2'}).png().toBuffer();
-    await sharp(svg).composite([{input:photo,left:790,top:75}]).jpeg({quality:87}).toFile('public/share-'+slug+'-'+lang+'.jpg');
+    await sharp(svg).composite([{input:photo,left:790,top:75}]).jpeg({quality:84,mozjpeg:true}).toFile('public/share-'+slug+'-'+lang+'.jpg');
   }
 }
 

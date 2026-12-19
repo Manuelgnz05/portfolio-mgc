@@ -2,7 +2,7 @@
 import Pair from './Pair.astro';
 const {date,title,description,featured} = Astro.props;
 ---
-<article class:list={['entry',{featured}]}>
+<article id={featured?'practicas':undefined} class:list={['entry',{featured}]}>
   <span class="date">{date}</span>
   <h3><Pair {...title}/></h3>
   <p><Pair {...description}/></p>

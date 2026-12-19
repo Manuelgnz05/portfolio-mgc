@@ -45,6 +45,11 @@ const canonical = new URL((en?'en/':'')+route,home);
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonical.href} />
       <meta property="og:image" content={image.href} />
+      <meta property="og:locale:alternate" content={en?'es_ES':'en_GB'} />
+      <meta property="og:image:secure_url" content={image.href} />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image:alt" content={title} />
       <meta property="og:image:type" content="image/jpeg" />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
@@ -89,11 +94,12 @@ const canonical = new URL((en?'en/':'')+route,home);
       if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
         const observer = new IntersectionObserver(entries => {
           for (const entry of entries) if (entry.isIntersecting) {
-            entry.target.animate([{transform:'translateY(14px)',opacity:.65},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+              entry.target.animate([{transform:'translateY(8px)',opacity:.8},{transform:'none',opacity:1}],{duration:280,easing:'ease-out'});
             observer.unobserve(entry.target);
           }
         });
-        document.querySelectorAll('main > section:not(#inicio):not(#experiencia), .about, .entry, .study, #idiomas').forEach(section => observer.observe(section));
+        document.querySelectorAll('main > section:not(#inicio):not(#experiencia), .about, .entry, .study, #idiomas, main.wrap > article, main.wrap > aside, .grid > section').forEach(section => observer.observe(section));
         document.addEventListener('astro:before-swap',()=>observer.disconnect(),{once:true});
       }
       });
@@ -145,6 +151,10 @@ const canonical = new URL((en?'en/':'')+route,home);
     }
     body,header,section,.button,button { transition:background-color .22s,color .22s,border-color .22s }
   }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    ::view-transition-old(root),::view-transition-new(root){animation:none}
+  }
   [hidden] { display:none !important }
   body:has(dialog[open]) { overflow:hidden }
   .skip { position: fixed; top: -100px; left: 1rem; z-index: 20; background: var(--paper); padding: .8rem }
@@ -163,6 +173,10 @@ const canonical = new URL((en?'en/':'')+route,home);
     @keyframes unveil{from{clip-path:circle(0 at var(--x) var(--y))}to{clip-path:circle(150vmax at var(--x) var(--y))}}
   }
   :root {
+    --space:clamp(1.25rem,2.4vw,2rem);
+    --section:clamp(3.2rem,7vw,6rem);
+    --lead:clamp(1.06rem,1.5vw,1.22rem);
+    --subheading:clamp(2rem,4vw,3rem);
     --paper: #f7f7f2;
     --ink: #232720;
     --muted: #565e54;
@@ -192,11 +206,12 @@ const canonical = new URL((en?'en/':'')+route,home);
   :focus-visible { outline: 3px solid currentColor; outline-offset: 5px }
   h1,h2,h3,p,figure { margin: 0 }
   h1,h2,h3 { font: 400 1em/1.08 var(--serif); letter-spacing: -.045em }
-  h2 { font-size: clamp(2.4rem,5vw,4rem); margin-bottom: 2rem }
+  h1,h2,h3 { text-wrap:balance; overflow-wrap:anywhere }
+  h2 { font-size: clamp(2.4rem,5vw,4rem); margin-bottom: var(--space) }
   h3 { font-size: clamp(1.5rem,3vw,2rem) }
   p { color: var(--muted); max-width: 68ch }
   .wrap { width: min(clamp(1120px,75vw,1240px), 88%); margin-inline: auto }
-  .block { padding-block: clamp(3.2rem,7vw,6rem) }
+  .block { padding-block: var(--section) }
   .label { font: 600 .78rem/1.5 var(--mono); letter-spacing: .11em; text-transform: uppercase; color: var(--olive); margin-bottom: 1rem }
   .button { display: inline-flex; align-items: center; justify-content: center; gap: 1rem; border: 1px solid var(--ink); padding: .8rem 1.3rem; border-radius: 2rem; font-size: .95rem; font-weight: 600 }
   .primary { color: var(--paper); background: var(--ink) }

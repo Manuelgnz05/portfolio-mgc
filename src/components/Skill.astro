@@ -3,7 +3,14 @@ import { icons } from './icons';
 interface Props { name: string; items: string[] }
 const { name, items } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/,'') + (/\/en\/?$/.test(Astro.url.pathname)?'/en/':'/')+'projects/';
-const links:Record<string,string> = {'JavaScript':base+'portfolio/',HTML5:base+'portfolio/',CSS3:base+'portfolio/',Git:base+'portfolio/',SQL:'#experiencia','Java 8':'#experiencia',Angular:'#experiencia',PostgreSQL:'#experiencia',MongoDB:'#experiencia','Spring Boot':base+'palcole/',React:base+'palcole/',MySQL:base+'palcole/',Astro:base+'portfolio/',TypeScript:base+'portfolio/','GitHub Actions':base+'portfolio/'};
+const examples:Record<string,[string,string]> = {};
+for(const item of ['JavaScript','HTML5','CSS3','Git','Astro','TypeScript','GitHub Actions'])
+  examples[item]=[base+'portfolio/','MGC'];
+for(const item of ['SQL','Java 8','Angular','PostgreSQL','MongoDB'])
+  examples[item]=['#practicas','NTT DATA'];
+examples['Spring Boot']=[base+'palcole/#backend','PalCole'];
+examples.React=[base+'palcole/#screens','PalCole'];
+examples.MySQL=[base+'palcole/','PalCole'];
 const names: Record<string,string> = {
   'Java 8':'java', 'Spring Boot':'spring', 'SQL':'azuresqldatabase'
 };
@@ -14,9 +21,18 @@ function icon(item: string) {
 ---
 <div class="row">
   <h3>{name}</h3>
-  <ul class="tags">{items.map(item => <li><img width="21" height="21" loading="lazy" src={icon(item)} alt="" />{links[item]?<a href={links[item]}>{item}<span class="arrow" aria-hidden="true"> ↗</span></a>:item}</li>)}</ul>
+  <ul class="tags">{items.map(item => <li>
+    <img width="21" height="21" loading="lazy" src={icon(item)} alt="" />
+    {examples[item]?<a href={examples[item][0]}>{item}<span class="arrow">{examples[item][1]} <span aria-hidden="true">↗</span></span></a>:item}
+  </li>)}</ul>
 </div>
 <style>
   .tags li { display: flex; align-items: center; gap: .55rem; padding: .5rem .75rem }
+  @media screen {
+    li:has(a){padding-block:0}
+    a{display:flex;flex-direction:column;justify-content:center;min-height:48px;line-height:1.35}
+    .arrow{color:var(--muted);font:600 .76rem/1.45 'Segoe UI',sans-serif}
+    .tags li:has(a:is(:hover,:focus-visible)){box-shadow:inset 0 0 0 1px var(--olive)}
+  }
   img { background: #f7f7f2; box-sizing: content-box; padding: 3px; border-radius: .35rem }
 </style>

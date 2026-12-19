@@ -187,8 +187,16 @@ try {
     const mobile = await open(390,path);
     await capture(mobile,'mobile-'+lang+'.png');
     await mobile.locator('#open').click();
+    assert.ok(await mobile.locator('nav a').first().evaluate(a=>a.getBoundingClientRect().height>=44));
+    await mobile.keyboard.press('Escape');
+    assert.equal(await mobile.evaluate(()=>document.activeElement.id),'open');
+    await mobile.locator('#open').click();
     await mobile.locator('nav a').first().click();
     assert.equal(await mobile.locator('#open').getAttribute('aria-expanded'),'false');
+    const spring=mobile.locator('#skills a').filter({hasText:'Spring Boot'});
+    assert.equal(await spring.getAttribute('href'),base+path+'projects/palcole/#backend');
+    assert.equal(await mobile.locator('#skills a').filter({hasText:'Angular'}).getAttribute('href'),'#practicas');
+    assert.ok((await mobile.locator('.goal').innerText()).includes('Spring Boot'));
     await mobile.close();
   }
 
@@ -213,6 +221,13 @@ try {
     await card.evaluate(img=>{img.loading='eager';return img.decode()});
     const og=await page.locator('meta[property="og:image"]').getAttribute('content');
     assert.equal(new URL(og).pathname,await card.getAttribute('src'));
+    assert.deepEqual(await card.evaluate(img=>[img.naturalWidth,img.naturalHeight]),[1200,630]);
+    assert.equal(await page.locator('meta[name="twitter:image"]').getAttribute('content'),og);
+    assert.equal(await page.locator('meta[property="og:image:secure_url"]').getAttribute('content'),og);
+    const compact=page.locator('.social-preview button').last();
+    await compact.click();
+    assert.equal(await compact.getAttribute('aria-pressed'),'true');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.locator('.social-preview summary').click();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,path+slug);
     for(const entry of await page.locator('.activity').all()){
@@ -243,6 +258,10 @@ try {
       await shots.first().click();
       const thumbs=page.locator('.thumbs button');
       assert.equal(await thumbs.count(),4);
+      await page.keyboard.press('End');
+      assert.equal(await thumbs.last().getAttribute('aria-pressed'),'true');
+      await page.keyboard.press('Home');
+      assert.equal(await thumbs.first().getAttribute('aria-pressed'),'true');
       await thumbs.nth(2).click();
       assert.equal(await page.locator('#media img').getAttribute('src'),await shots.nth(2).getAttribute('href'));
       assert.equal(await thumbs.nth(2).getAttribute('aria-pressed'),'true');

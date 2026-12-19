@@ -34,6 +34,8 @@ const links = [
       open.setAttribute('aria-expanded', String(show));
       nav.classList.toggle('visible', show);
     }
+    const compact=matchMedia('(max-width:950px)');
+    compact.addEventListener('change',()=>menu(false),{signal});
     open.onclick = () => menu(!nav.classList.contains('visible'));
     nav.addEventListener('click', event => {
       const link=(event.target as Element).closest<HTMLAnchorElement>('a');
@@ -45,7 +47,7 @@ const links = [
       }
     });
     document.addEventListener('click', e => {
-      if (e.target !== open) menu(false);
+      if (!open.contains(e.target as Node) && !nav.contains(e.target as Node)) menu(false);
     },{signal});
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && nav.classList.contains('visible')) {
@@ -106,8 +108,17 @@ const links = [
   @media(max-width: 950px) {
     .bar { height: 66px }
     .bar > .brand { margin-right: auto }
-    #open { display: block }
-    nav { display: none; position: absolute; inset: 100% 0 auto; background: var(--paper); padding: 1.5rem; max-height: calc(100dvh - 66px); overflow: auto; border-bottom: 1px solid var(--rule) }
+    #open { display: block; min-height:44px; padding:0 .45rem; border-radius:.55rem }
+    #open[aria-expanded=true]{background:var(--tint);color:var(--olive)}
+    nav a{display:flex;align-items:center;justify-content:space-between;min-height:48px;width:100%;padding:.4rem .8rem;border-radius:.55rem}
+    nav a::after{content:'';width:.55rem;height:.55rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
+    nav a[aria-current]{background:var(--tint);text-decoration:none}
+    nav.visible{gap:.15rem;overscroll-behavior:contain;box-shadow:0 12px 20px #0001}
+    @media(prefers-reduced-motion:no-preference){
+      nav.visible{animation:menu-in .18s ease-out}
+      @keyframes menu-in{from{opacity:.5;transform:translateY(-5px)}}
+    }
+    nav { display: none; position: absolute; inset: 100% 0 auto; background: var(--paper); padding: .6rem 6% max(.8rem,env(safe-area-inset-bottom)); max-height: calc(100dvh - 66px); overflow: auto; border-bottom: 1px solid var(--rule) }
     nav.visible { display: flex; flex-direction: column }
   }
 </style>
