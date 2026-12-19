@@ -10,10 +10,10 @@ const shots=[
 ---
 <section aria-labelledby="screens">
   <h2 id="screens">{en?'Inside PalCole':'PalCole por dentro'}</h2>
-  <p>{en?'Screenshots of the original interfaces with test data. The admin panel is in development mode.':'Capturas de las interfaces originales con datos de prueba. El panel de administración está en modo de desarrollo.'}</p>
+  <p>{en?'Screenshots of the original interfaces with test data and AI-generated product images. The admin panel is in development mode.':'Capturas de las interfaces originales con datos de prueba e imágenes de producto generadas con IA. El panel de administración está en modo de desarrollo.'}</p>
   <div class="shots">
     {shots.map(([id,es,english])=>{
-      const src=base+'/palcole/'+id+'.webp';
+      const src=base+'/palcole/'+id+'.webp'+(id==='admin'?'':'?v=2');
       const title=en?english:es;
       return <a data-zoom href={src} aria-haspopup="dialog">
         <img src={src} width="1360" height="890" loading="lazy" decoding="async" alt={'PalCole · '+title}/>
