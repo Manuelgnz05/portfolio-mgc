@@ -169,12 +169,10 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
   .thumbs :global(button){padding:2px;border-radius:.45rem;border:2px solid transparent;width:min(17vw,80px);height:52px;background:var(--tint)}
   .thumbs :global(button[aria-pressed=true]){border-color:var(--olive)}
   .thumbs :global(img){width:100%;height:100%;object-fit:contain;display:block}
-  @media(max-height:500px){.thumbs{display:none}}
   .paging { display:flex;align-items:center;justify-content:center;gap:2rem;font:1rem var(--mono) }
   .paging button { min-width:48px;min-height:48px }
   .browsing #media :global(img){height:min(68dvh,740px);touch-action:pan-y pinch-zoom}
   @media(max-width:600px){form{gap:.5rem;font-size:.84rem;line-height:1.25}form a{flex-shrink:0;font-size:.78rem}}
-  @media(max-height:500px){.browsing #media :global(img){height:calc(90dvh - 128px)}}
   dialog { width:min(94vw,1150px); max-width:none; padding:0; border:0; background:var(--paper); color:var(--ink); border-radius:1rem; max-height:94dvh }
   dialog::backdrop { background:#11170fe0; backdrop-filter:blur(8px) }
   form { display:flex; align-items:center; gap:1rem; padding:.7rem 1rem }
@@ -187,8 +185,6 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
   form,.tools,.paging,.thumbs{flex-shrink:0}
   .expanded{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   .expanded .thumbs{display:none}
-  .expanded.browsing #media :global(img){height:100%;max-height:none}
-  .expanded.magnified #media :global(img){height:200%}
   @media(max-width:600px){
     form{padding:.35rem .55rem}
     #media-title{min-width:0;overflow-wrap:anywhere}
@@ -198,6 +194,7 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
     .thumbs :global(button){width:20vw}
   }
   @media(max-height:500px){
+    .thumbs{display:none}
     form{padding:.1rem .65rem}
     .tools{padding:.1rem}
     dialog.browsing:not(.magnified) #media :global(img){height:calc(94dvh - 146px)}

@@ -12,12 +12,12 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const home=base+(en?'/en/':'/');
 const title=t('Perfil para selección','Recruiter overview');
 const projects=[
- ['palcole','PalCole','Desarrollé la compra de material escolar y probé qué ocurre si dos personas intentan reservar el mismo artículo.','I built the checkout for school supplies and tested what happens when two people try to reserve the same item.'],
+ ['palcole','PalCole','Desarrollé el proceso de compra y probé qué ocurre si dos personas intentan reservar el mismo artículo.','I built the checkout flow and tested what happens when two people try to reserve the same item.'],
  ['portfolio','Portfolio MGC','Creé esta web en dos idiomas y automaticé las pruebas para detectar fallos antes de publicarla.','I built this bilingual site and automated checks to catch problems before publication.'],
  ['tfg',t('TFG · En diseño','Final project · Design phase'),'Diseño un catálogo donde los desarrolladores podrán comparar APIs, elegir un plan y consultar su consumo.','I’m designing a catalogue where developers can compare APIs, choose a plan and track usage.']
 ];
 ---
-<Layout project={title} recruiter summary={t('Perfil de Manuel González Caballero, desarrollador full stack en Sevilla. Experiencia, proyectos, contacto y CV en una página.','Manuel González Caballero, full-stack developer in Seville. Experience, projects, contact details and CV on one page.')}>
+<Layout project={title} recruiter summary={t('Manuel González Caballero busca su primer empleo en desarrollo web. Proyectos, formación, prácticas y CV.','Manuel González Caballero is looking for his first web development role. Explore his projects, education, internship and CV.')}>
   <header class="wrap">
     <a href={home}>← {t('Portfolio completo','Full portfolio')}</a>
     <a class="lang" hreflang={en?'es':'en'} href={base+(en?'/':'/en/')+'recruiter/'}>{en?'ES':'EN'}</a>
@@ -33,6 +33,7 @@ const projects=[
         <p class="tech">{stack.join(" · ")}</p>
       </div>
     </div>
+    <p class="availability"><Pair {...profile.availability}/></p>
     <p class="goal"><Pair {...profile.goal}/></p>
     <div class="actions">
       <a data-cv download data-astro-reload class="button primary" href={base+'/CV-'+(en?'EN':'ES')+'.pdf'}>{t('Descargar CV','Download CV')} ↓</a>
@@ -63,6 +64,7 @@ const projects=[
   </main>
 </Layout>
 <style>
+  .availability{font-weight:600;color:var(--olive);margin-bottom:.4rem}
   .goal{margin-bottom:var(--space);font-size:var(--lead)}
   .wrap{max-width:1020px}
   header,.actions,.profile{display:flex;align-items:center;gap:1.2rem}

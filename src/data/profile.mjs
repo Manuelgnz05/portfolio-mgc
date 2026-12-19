@@ -1,6 +1,6 @@
 import profile from './perfil.json';
 
-export const {first,last,email,role,city,stack,languages,year,school} = profile;
+export const {first,last,email,role,city,stack,languages,year,school,availability} = profile;
 export const name = first+' '+last;
 export const studies = profile.studies.map(study => ({
   es: {...study.es,center:study.es.center && study.es.center+' · '+school},
@@ -20,8 +20,8 @@ export const jobs = profile.jobs.map(job => ({
 const internship = jobs.find(job => job.id==='internship');
 export const label = {es:role.es+' · '+city.es,en:role.en+' · '+city.en};
 export const intro = {
-  es: `Desarrollo APIs REST con Java y Spring Boot. En PalCole implementé el flujo de compra. Curso ${year.es} y completé un mes de prácticas en ${internship.company}.`,
-  en: `I build REST APIs with Java and Spring Boot. I implemented PalCole’s checkout flow. I’m a second-year web development student and completed a one-month internship at ${internship.company}.`
+  es: `Curso ${year.es} y completé un mes de prácticas en ${internship.company}. En PalCole desarrollé el proceso de compra.`,
+  en: `I’m a second-year web development student. I completed a one-month internship at ${internship.company}. For PalCole, I built the checkout flow.`
 };
 export const languageSummary = Object.fromEntries(['es','en'].map(lang =>
   [lang,languages.map(row=>row[lang].language+' · '+row[lang].level).join(' / ')]

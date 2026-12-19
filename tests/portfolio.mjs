@@ -12,11 +12,18 @@ async function checkProfile(home,recruit,lang){
   assert.equal(internship.date,'2026');
   const intro=await home.locator('#inicio .intro').textContent();
   assert.match(intro,lang==='es'?/completé un mes de prácticas en NTT DATA/:/completed a one-month internship at NTT DATA/);
-  assert.equal(await home.locator('meta[name=description]').getAttribute('content'),intro.trim());
+  const meta=await home.locator('meta[name=description]').getAttribute('content');
+  for(const term of [profile.first,profile.last,'Java','Spring Boot']) assert.ok(meta.includes(term));
+  const graph=JSON.parse(await home.locator('script[type="application/ld+json"]').textContent())['@graph'];
+  assert.equal(graph[1].mainEntity['@id'],graph[0]['@id']);
+  assert.equal(graph[1].inLanguage,lang);
+  assert.ok(graph[0].knowsAbout.includes('Spring Boot'));
   for(const view of [home,recruit]){
     const body=await view.locator('main').textContent();
     assert.ok(body.includes('NTT DATA · '+duration));
     assert.ok(body.includes(profile.school));
+    assert.ok(body.includes(profile.availability[lang]));
+    assert.doesNotMatch(body,/vehículo propio|own car/i);
     assert.doesNotMatch(body,/trabajo (?:actualmente )?en NTT DATA|(?:work|working) at NTT DATA/i);
     assert.ok(await view.locator('main a[href="mailto:'+profile.email+'"]').count());
     for(const job of profile.jobs){
@@ -243,6 +250,8 @@ try {
       assert.equal(await page.evaluate(()=>window.copiedUrl),publicRoot+path+slug);
     }
     if(slug==='projects/palcole/'){
+      assert.equal(await page.locator('#case-study li').count(),3);
+      assert.match(await page.locator('#case-study li').last().innerText(),/JUnit/);
       assert.equal(await page.locator('#backend pre').count(),6);
       assert.equal(await page.locator('#backend dd').count(),4);
       await page.locator('#backend details summary').nth(3).click();

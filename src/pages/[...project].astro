@@ -20,16 +20,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/,'');
 const home = base+(en?'/en/':'/');
 const pal = slug==='palcole', tfg = slug==='tfg';
 const title = pal?'PalCole':tfg?t('Catálogo de APIs por suscripción','Subscription API marketplace'):'Portfolio MGC';
-const summary = pal?t('Cómo dos estudiantes diseñamos un mercado de material escolar en el que reservar y recibir son pasos distintos.','How two students designed a school marketplace where reserving an item and receiving it are separate steps.'):
-  tfg?t('Estoy diseñando una plataforma para comparar APIs de distintos proveedores, contratar un plan y consultar el consumo.','I’m designing a platform to compare APIs from different providers, subscribe to a plan and monitor usage.'):
-  t('Cómo construí una web bilingüe que mantiene la composición al cambiar de idioma y se comprueba antes de cada publicación.','How I built a bilingual website that keeps its layout across languages and runs checks before every release.');
-const steps = pal ? [
-  [t('Reserva','Reservation'),t('El comprador revisa el precio y propone un lugar y una fecha por chat. El pago se hace en mano.','The buyer checks the price and suggests a meeting time and place in chat. Payment is in cash.')],
-  [t('Entrega','Handover'),t('La reserva impide que otra persona compre el artículo. Cuando el comprador confirma que lo ha recibido, se completa la operación y se habilita la valoración.','The reservation prevents another buyer from purchasing the item. When the buyer confirms receipt, the transaction is completed and reviews become available.')],
-  [t('Aprendizaje','Lesson'),t('Probé el orden de las acciones además del resultado. Ocultar un botón no basta para proteger una operación en la API.','I tested the order of actions as well as the outcome. Hiding a button cannot enforce a rule in the API.')]
-] : tfg ? [
+const summary = pal?t('Un compañero y yo creamos un mercado de material escolar. Mi reto fue evitar que dos personas reservaran el mismo libro.','A classmate and I built a marketplace for school supplies. My challenge was to keep two buyers from reserving the same textbook.'):
+  tfg?t('Estoy diseñando una plataforma para comparar APIs de distintos proveedores, contratar un plan y consultar el consumo.','I’m designing a platform to compare APIs from different providers, choose a plan and track usage.'):
+  t('Cómo construí una web bilingüe que mantiene la composición al cambiar de idioma y se comprueba antes de cada publicación.','I built a bilingual site with a consistent layout in both languages and automated checks before each release.');
+const steps = tfg ? [
   [t('Diseño actual','Current design'),t('He definido los casos de uso, los límites entre servicios y los escenarios de prueba. Cada servicio gestiona sus datos y se comunica por contratos o eventos.','I have mapped use cases, service boundaries and test scenarios. Each service owns its data and communicates through contracts or events.')],
-  [t('Siguiente paso','Next step'),t('Conectar el catálogo, las claves y los planes. Una clave revocada debe devolver 401 sin llamar al proveedor. Una cuota agotada debe devolver 429.','Connect the catalogue, keys and plans. A revoked key must return 401 without contacting the provider. An exhausted quota must return 429.')],
+  [t('Siguiente paso','Next step'),t('Conectar el catálogo, las claves y los planes. Una clave revocada debe devolver 401 sin llamar al proveedor. Una cuota agotada debe devolver 429.','Connect the catalogue, keys and plans. The API should return 401 for a revoked key without contacting the provider, and 429 when the quota runs out.')],
   [t('Validación prevista','Planned validation'),t('Probar solicitudes simultáneas, reintentos de cobro y aislamiento de datos. Core no debe poder consultar la base de Usuarios.','Test concurrent requests, payment retries and data isolation. Core must not be able to query the Users database.')]
 ] : [
   [t('Diseño bilingüe','Bilingual design'),t('Creé componentes Astro que reservan espacio para la traducción más larga. Solo se lee el idioma seleccionado. Así evito que los botones cambien de posición.','I built Astro components that reserve room for the longer translation. Only the active language is read, keeping controls in place.')],
@@ -39,7 +35,7 @@ const steps = pal ? [
 const stores = [
   ['Core','PostgreSQL · core',t('Valida las claves de API y comprueba la suscripción antes de consultar al proveedor.','Validates API keys and checks subscriptions before calling the provider.')],
   [t('Usuarios','Users'),'PostgreSQL · usuarios',t('Gestiona las cuentas, el acceso con Google y la autenticación en dos pasos. Core solo necesita el identificador de usuario.','Manages accounts, Google sign-in and two-factor authentication. Core only needs the user ID.')],
-  ['Pricing','MySQL',t('Define los planes y reserva cuota para que dos peticiones simultáneas no consuman la última unidad.','Defines plans and reserves quota so two concurrent requests cannot both use the last unit.')],
+  ['Pricing','MySQL',t('Define los planes y reserva cuota para que dos peticiones simultáneas no consuman la última unidad.','Defines plans and reserves capacity so two requests cannot claim the last available unit at the same time.')],
   [t('Facturación','Billing'),'MongoDB',t('Conserva las facturas y el estado de cada cobro sin acceder a las tablas de planes.','Keeps invoices and payment status without accessing the plan tables.')],
   ['Chat','Cassandra',t('Guarda los mensajes por conversación para recuperar el historial en orden.','Stores messages by conversation to retrieve the history in order.')],
   [t('Auditoría','Audit'),'Elasticsearch',t('Indexa eventos de consumo recibidos por Kafka para consultar el resultado de cada petición.','Indexes usage events from Kafka to trace the outcome of each request.')],
@@ -108,14 +104,21 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
       </ol>
     </> : <a class="preview" data-zoom href={shot}><img src={shot} alt={title} width="1200" height="730"/></a>}
     {pal && <>
-      <h2>{t('¿Cuándo se considera vendido un libro?','When is a textbook sold?')}</h2>
-      <p>{t('Dos estudiantes pueden interesarse por el mismo libro. Como el pago se hace en persona, marcarlo como vendido al pulsar «Comprar» daría por terminada una entrega que todavía no ha ocurrido.','Two students may want the same textbook. With cash paid in person, marking it as sold at checkout would record a handover that hasn’t happened yet.')}</p>
-      <p class="solution">{t('En PalCole se reserva primero. El artículo deja de estar disponible, ambas partes acuerdan la entrega por el buzón y el comprador confirma la recepción. Solo entonces puede valorar al vendedor.','PalCole reserves the item first. It becomes unavailable, both parties arrange the handover in the inbox and the buyer confirms receipt. Only then can they review the seller.')}</p>
+      <section id="case-study" aria-labelledby="case-title">
+        <h2 id="case-title">{t('Dos compradores y un solo libro','Two buyers, one textbook')}</h2>
+        <p>{t('Implementé y probé el flujo de compra con Java y Spring Boot. También colaboré en la pantalla de confirmación en Astro.','I built and tested the checkout flow in Java and Spring Boot and helped develop the confirmation screen in Astro.')}</p>
+        <ol class="case-steps">
+          <li><h3>{t('El problema','The problem')}</h3>
+            <p>{t('Dos estudiantes abren el mismo anuncio. El primero reserva el libro. El segundo aún ve el botón de compra en su pantalla.','Two students open the same listing. One reserves the book while the other can still see the buy button.')}</p></li>
+          <li><h3>{t('La decisión','The decision')}</h3>
+            <p>{t('La API bloquea el artículo dentro de una transacción y vuelve a comprobar si sigue disponible antes de guardar la reserva. Así puede rechazar una petición aunque la pantalla esté desactualizada.','The API locks the item within a transaction and checks availability again before saving the reservation. It can reject a request even when the buyer’s screen is out of date.')}</p></li>
+          <li><h3>{t('El resultado','The result')}</h3>
+            <p>{t('La prueba con JUnit parte de un artículo ya reservado. Verifica que el segundo intento genera un conflicto y que no se guarda ningún cambio en la reserva original.','The JUnit test starts with an item that is already reserved. It verifies that the second attempt raises a conflict and leaves the original reservation unchanged.')}</p></li>
+        </ol>
+      </section>
       <aside>
-        <h2>{t('Mi aportación','My contribution')}</h2>
-        <p>{t('Implementé y probé la compra en Java con Spring Boot. En Astro colaboré en la pantalla de confirmación de la reserva.','I implemented and tested checkout in Java with Spring Boot. In Astro I helped build the reservation confirmation screen.')}</p>
-        <p><strong>{t('El caso que probé','The case I tested')}</strong> · {t('Dos compradores abren el mismo libro. El primero lo reserva mientras el segundo sigue en la pantalla de compra. ¿Qué ocurre si el segundo confirma?','Two buyers open the same listing. The first reserves the book while the second is still at checkout. What happens when the second confirms?')}</p>
-        <p>{t('La API vuelve a comprobar el estado del artículo bajo bloqueo. Si ya está reservado, devuelve un conflicto. La prueba comprueba que la segunda petición no guarda ningún cambio.','The API locks the item and checks its status again. If it is already reserved, the request fails with a conflict. The test verifies that the second request saves no changes.')}</p>
+        <h2>{t('¿Cuándo se completa la compra?','When is the sale complete?')}</h2>
+        <p>{t('El pago se hace en mano. La reserva retira el libro del catálogo disponible y ambas partes acuerdan la entrega por el buzón. Cuando el comprador confirma que lo ha recibido, puede valorar al vendedor.','Payment is in cash. Reserving the book takes it off the market. The buyer and seller arrange a handover through the inbox. Once the buyer confirms receipt, they can review the seller.')}</p>
         <a href="#backend">{t('Ver el bloqueo y la prueba con JUnit','See the locking logic and JUnit test')} ↓</a>
         <a href="https://github.com/Student-Pocket-Loop/palcole-backend/commit/14bfd0ca90dcf0448dc6e9176e3454e39aa2e1da">{t('Ver el cambio en GitHub','View my commit on GitHub')} ↗</a>
       </aside>
@@ -129,8 +132,10 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
       <dl>{['Performance','Accessibility','Best practices','SEO'].map((name,i)=><div><dt>{t(['Rendimiento','Accesibilidad','Buenas prácticas','SEO'][i],name)}</dt><dd>—</dd></div>)}</dl>
       <a href="https://github.com/Manuelgnz05/portfolio-mgc/actions">{t('Consultar las pruebas','View test runs')} ↗</a>
     </section>}
+    {!pal && <>
     <h2>{tfg?t('Hoja de ruta','Roadmap'):t('Decisiones técnicas','Technical decisions')}</h2>
     {steps.map(([name,body],i)=><article><h3><span>0{i+1}</span> {name}</h3><p>{body}</p></article>)}
+    </>}
     <a class="next" href={home+'projects/'+(pal?'portfolio':tfg?'palcole':'tfg')+'/'}>
       <span>{t('Siguiente proyecto','Next project')}</span>
       <b>{pal?'Portfolio MGC':tfg?'PalCole':t('Catálogo de APIs','API marketplace')} →</b>
@@ -188,7 +193,6 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
   .share{display:flex;align-items:center;flex-wrap:wrap;gap:.8rem;margin-bottom:2rem}
   .share button{background:var(--tint);color:var(--ink);border-color:var(--rule);cursor:pointer}
   .share input{width:100%;padding:.7rem;font:1rem var(--mono)}
-  .solution{margin-top:1rem}
   .services { margin:1.75rem 0 }
   details { border-bottom:1px solid var(--rule) }
   summary { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; padding:1rem .25rem; cursor:pointer;list-style:none }
@@ -217,6 +221,10 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
   dl div { background:var(--tint); padding:1rem; border-radius:.7rem }
   dd { margin:0; font: .9rem var(--mono); color:var(--olive) }
   #metrics dd { font:2rem var(--serif) }
+  .case-steps{list-style:none;padding:0;counter-reset:stage;margin-top:var(--space)}
+  .case-steps li{counter-increment:stage;border-top:1px solid var(--rule);padding:1.35rem 0;display:grid;grid-template-columns:2.5rem 1fr 2fr;gap:1rem}
+  .case-steps li::before{content:counter(stage,decimal-leading-zero);font:1rem/2 var(--mono);color:var(--olive)}
+  @media(max-width:700px){.case-steps li{grid-template-columns:2rem 1fr;gap:.55rem}.case-steps p{grid-column:2}}
   .sequence { list-style:none; margin:0; padding:0 0 0 1rem }
   .sequence li { position:relative; border-left:1px solid var(--rule); padding:0 0 1.4rem 1.6rem }
   .sequence li::before { content:''; position:absolute; left:-.4rem; top:.4rem; border-radius:50%; width:.75rem; height:.75rem; background:var(--olive) }

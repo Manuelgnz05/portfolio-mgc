@@ -3,9 +3,9 @@ import Pair from './Pair.astro';
 const en=/\/en(?:\/|$)/.test(Astro.url.pathname);
 const home=import.meta.env.BASE_URL.replace(/\/$/,'')+(en?'/en/':'/');
 const steps=[
-  ['01','Definir la regla','Define the rule','En PalCole separé la reserva de la entrega. El comprador confirma que ha recibido el artículo antes de poder valorarlo.','In PalCole I separated reservation from handover. Buyers confirm receipt before they can leave a review.','palcole','Ver el caso','Read the case'],
+  ['01','Definir la regla','Define the rule','En PalCole separé la reserva de la entrega. El comprador confirma que ha recibido el artículo antes de poder valorarlo.','In PalCole I separated reservation from handover. Buyers confirm receipt before they can leave a review.','palcole','Ver el caso','Read the case study'],
   ['02','Diseñar los límites','Define boundaries','En el TFG delimito qué datos pertenecen a cada servicio y qué información necesita para responder a una petición.','For my final project I map the data each service owns and the information it needs to handle a request.','tfg','Ver la arquitectura','View architecture'],
-  ['03','Probar y publicar','Test and ship','En este portfolio compruebo enlaces, navegación y diseño en ambos idiomas antes de publicar con GitHub Actions.','In this portfolio I test links, navigation and layouts in both languages before deploying through GitHub Actions.','portfolio','Ver las pruebas','View tests']
+  ['03','Probar y publicar','Test and ship','En este portfolio compruebo enlaces, navegación y diseño en ambos idiomas antes de publicar con GitHub Actions.','I test links, navigation and layouts in both languages before publishing the site with GitHub Actions.','portfolio','Ver las pruebas','View tests']
 ];
 ---
 <section id="metodo">

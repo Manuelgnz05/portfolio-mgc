@@ -1,5 +1,5 @@
 ---
-import {email} from '../data/profile.mjs';
+import {email,availability} from '../data/profile.mjs';
 const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
 import Pair from './Pair.astro';
 const endpoint = import.meta.env.PUBLIC_CONTACT_URL?.trim();
@@ -15,7 +15,7 @@ if (endpoint && !/^https:\/\/formspree\.io\/f\/[a-z0-9]+\/?$/i.test(endpoint)) {
     <a href={'mailto:' + email}>{email} ↗</a>
     <button hidden type="button" id="copy" data-email={email}>{en?'Copy email':'Copiar correo'}</button>
     <span role="status" id="feedback"></span>
-    <p><Pair en="Seville, Spain · Driving licence and own car" es="Sevilla, España · Permiso B y vehículo propio" /></p>
+    <p><Pair {...availability}/></p>
     </div>
     <form id="message" data-endpoint={endpoint || 'https://formsubmit.co/ajax/'+email} hidden>
       <label>{en?'Name':'Nombre'}<input name="name" autocomplete="name" required minlength="2" maxlength="80"  /></label>
@@ -67,12 +67,13 @@ if (endpoint && !/^https:\/\/formspree\.io\/f\/[a-z0-9]+\/?$/i.test(endpoint)) {
       result.textContent = en?'Sending…':'Enviando…';
       submit.disabled = true;
       try {
-        const response = await fetch(endpoint,{method:'POST',body:data,credentials:'omit',referrerPolicy:'origin',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
+        const response = await fetch(endpoint,{method:'POST',body:data,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
         if (!response.ok) throw new Error();
         const answer=await response.json();
         if(endpoint.startsWith('https://formsubmit.co/') && String(answer.success)!=='true')throw Error();
         form.reset();
-        result.textContent = en?'Message accepted for delivery. Thank you!':'Mensaje aceptado para envío. ¡Gracias!';
+        backup.href='mailto:'+copy.dataset.email;
+        result.textContent = en?'Thanks! Your message has been submitted.':'¡Gracias! Tu mensaje se ha enviado.';
       } catch {
         result.textContent = en?'Delivery failed. Please email me directly.':'No se pudo enviar. Escríbeme por correo.';
       } finally { submit.disabled = false; }

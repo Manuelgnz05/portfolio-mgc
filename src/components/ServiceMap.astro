@@ -2,9 +2,9 @@
 const {stores,en}=Astro.props as {stores:string[][],en:boolean};
 const t=(es:string,uk:string)=>en?uk:es;
 const cases=[
-  [t('Con cuota','Within quota'),t('Core comprueba la clave y pide a Pricing una unidad de cuota. Con la reserva confirmada, Core consulta al proveedor y publica el resultado en Kafka para Auditoría.','Core checks the key and asks Pricing for one unit of quota. Once reserved, Core calls the provider and publishes the result to Kafka for Audit.')],
+  [t('Con cuota','Within quota'),t('Core comprueba la clave y pide a Pricing una unidad de cuota. Con la reserva confirmada, Core consulta al proveedor y publica el resultado en Kafka para Auditoría.','Core checks the key and asks Pricing for one unit of quota. Once Pricing confirms the reservation, Core calls the provider and sends the result to the audit service via Kafka.')],
   [t('Clave revocada','Revoked key'),t('401 · Core rechaza la clave. La petición termina antes de reservar cuota o contactar con el proveedor.','401 · Core rejects the key. Processing stops before reserving quota or contacting the provider.')],
-  [t('Sin cuota','Quota exhausted'),t('429 · Pricing no puede reservar otra unidad. Core devuelve el límite alcanzado sin consultar al proveedor.','429 · Pricing cannot reserve another unit. Core reports the limit without contacting the provider.')]
+  [t('Sin cuota','Quota exhausted'),t('429 · Pricing no puede reservar otra unidad. Core devuelve el límite alcanzado sin consultar al proveedor.','429 · Pricing cannot reserve another unit. Core returns a rate limit error without contacting the provider.')]
 ];
 ---
 <div class="map">
@@ -20,7 +20,7 @@ const cases=[
     <span>05 · Kafka → <button data-service="5">{stores[5][0]} · Elasticsearch</button></span>
   </div>
   <div aria-live="polite">{cases.map(([,text],i)=><p hidden={i!==0}>{text}</p>)}</div>
-  <h4>{t('Servicios independientes fuera de este recorrido','Independent services outside this request path')}</h4>
+  <h4>{t('Servicios independientes fuera de este recorrido','Other services')}</h4>
   <div class="others">{[1,3,4].map(id=><button data-service={id}>{stores[id][0]}<code>{stores[id][1]}</code></button>)}</div>
   <p class="hint">{t('Selecciona un servicio para ver qué datos gestiona.','Select a service to explore the data it manages.')}</p>
 </div>

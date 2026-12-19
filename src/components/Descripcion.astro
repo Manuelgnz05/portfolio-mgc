@@ -1,5 +1,5 @@
 ---
-import {first,last,name,email,label,stack,intro,city} from '../data/profile.mjs';
+import {first,last,name,email,label,availability,stack,intro,city} from '../data/profile.mjs';
 import Pair from './Pair.astro';
 const en = /\/en\/?$/.test(Astro.url.pathname);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -9,6 +9,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <p class="label"><span aria-hidden="true"></span> <Pair {...label} /></p>
     <h1>{first}<br/> <em>{last}</em></h1>
     <p class="role">{stack.map((item,i)=><>{i>0 && <span> · </span>}{item}</>)}</p>
+    <p class="availability"><Pair {...availability}/></p>
     <p class="intro"><Pair {...intro}/></p>
     <div class="actions">
       <a class="button primary" href="#proyectos">{en ? 'View projects' : 'Ver proyectos'} <span aria-hidden="true">↓</span></a>
@@ -16,12 +17,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
       </a>
     </div>
+    <div class="more">
     <a class="recruit" href={base+(en?'/en/':'/')+'recruiter/'}><Pair es="Modo reclutador" en="Recruiter overview"/> →</a>
     <details class="cv-options">
       <summary><Pair es="Opciones del CV" en="CV options"/></summary>
       <button class="cv" data-preview={base+'/CV-'+(en?'EN':'ES')+'.pdf'} aria-haspopup="dialog"><Pair es="Vista previa del CV" en="Preview CV"/> ↗</button>
       <button class="cv print" hidden><Pair es="Imprimir CV" en="Print CV"/> ↗</button>
     </details>
+    </div>
     <p class="paper-contact">{en?city.en:city.es} · <a href={"mailto:"+email}>{email}</a> · {Astro.site?.hostname+base+(en?'/en/':'/')}</p>
   </div>
   <figure>
@@ -36,11 +39,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   });
 </script>
 <style>
-  .recruit{display:block;width:fit-content;margin-top:1.1rem;font-weight:600;color:var(--olive)}
-  @media print{.recruit{display:none!important}}
-  .cv-options { margin-top:.4rem; width:fit-content }
-  .cv-options summary { cursor:pointer; padding:.45rem 0; font-size:.94rem; font-weight:600; color:var(--olive) }
-  .cv-options summary::marker { color:var(--olive) }
+  .availability{font-weight:600;color:var(--olive);margin-top:1rem}
+  .more{display:flex;align-items:baseline;gap:.2rem 1.25rem;flex-wrap:wrap;margin-top:.7rem;font-size:.94rem;color:var(--olive);font-weight:600}
+  .more summary,.recruit{cursor:pointer;padding-block:.55rem}
+  @media print{.more,.availability{display:none!important}}
   .print {margin-left:1rem}
   @media screen{.paper-contact{display:none}}
   .cv { min-height:44px; padding:.4rem 0; background:none; color:var(--olive); border:0; cursor:pointer; font:600 .94rem Arial; text-decoration:underline; text-underline-offset:.25rem }
@@ -56,7 +58,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   em { color: var(--olive) }
   .role { margin-top: 1.4rem; font: 600 clamp(1rem, 1.7vw, 1.25rem) var(--mono) }
   .role span { color: var(--olive) }
-  .intro { font-size: clamp(1.05rem,1.45vw,1.2rem); margin-block: 1rem 2rem; max-width: 49ch }
+  .intro { font-size: clamp(1.05rem,1.45vw,1.2rem); margin-block: .4rem 1.45rem; max-width: 49ch }
   .actions, figcaption { display: flex; gap: 1rem; flex-wrap: wrap }
   figure { position: relative; margin-right: 1rem }
   :global([data-theme=dark]) figure:before {background:#455839}

@@ -26,18 +26,18 @@ const samples=[
 ];
 ---
 <section id="backend">
-  <h2>{t('El backend en cifras','Backend figures')}</h2>
+  <h2>{t('El backend en cifras','Backend at a glance')}</h2>
   <dl>
     {[[81,t('Operaciones HTTP','HTTP operations')],[12,t('Entidades JPA','JPA entities')],[817,t('Pruebas superadas','Tests passed')],[en?'96.6%':'96,6 %',t('Líneas cubiertas','Line coverage')]].map(([v,k])=><div><dt>{k}</dt><dd>{v}</dd></div>)}
   </dl>
   <details>
     <summary>{t('Cómo se obtuvieron las cifras','How the figures were measured')}</summary>
-    <p>{t('Recuento en 15 controladores del backend compartido. Hay 36 métodos GET, 19 POST, 14 PUT y 12 DELETE. Las 12 entidades se cuentan por la anotación @Entity.','The shared backend has 15 controllers with 36 GET, 19 POST, 14 PUT and 12 DELETE methods. The 12 entities were counted by their @Entity annotation.')}</p>
+    <p>{t('Recuento en 15 controladores del backend compartido. Hay 36 métodos GET, 19 POST, 14 PUT y 12 DELETE. Las 12 entidades se cuentan por la anotación @Entity.','The shared backend has 15 controllers with 36 GET, 19 POST, 14 PUT and 12 DELETE methods. The count includes 12 classes annotated with @Entity.')}</p>
     <a href={source.replace('/blob/','/tree/')+'src/main/java/org/vedruna/palcole/'}>{t('Ver revisión','View revision')} 5089742 ↗</a>
     <p>{t('Los informes locales de Surefire y JaCoCo del 14 de diciembre de 2026 son anteriores al último ajuste de esa revisión. Registran 817 pruebas sin fallos, errores ni omisiones y 2.743 de 2.839 líneas cubiertas. JaCoCo excluye arranque, configuración, modelos, repositorios, DTO y excepciones.','Local Surefire and JaCoCo reports from 14 December 2026 predate the final change in this revision. They show 817 tests with no failures, errors or skips and 2,743 of 2,839 lines covered. JaCoCo excludes bootstrap, configuration, models, repositories, DTOs and exceptions.')}</p>
     <a href={source+'pom.xml'}>{t('Configuración de JaCoCo','JaCoCo configuration')} ↗</a>
   </details>
-  <h2>{t('Problemas resueltos en equipo','Problems solved as a team')}</h2>
+  <h2>{t('Problemas resueltos en equipo','Engineering challenges we solved together')}</h2>
   <p>{t('Fragmentos del código Java de PalCole. Cada ejemplo enlaza a la implementación original.','Excerpts from PalCole’s Java code. Each example links to the original implementation.')}</p>
   {samples.map(([topic,title,body,code,path],i)=><details>
     <summary><span>{topic}</span>{title}</summary>
@@ -49,7 +49,7 @@ const samples=[
   </details>)}
 </section>
 <style>
-  h2{font-size:clamp(2rem,4vw,3rem);margin:3.4rem 0 1.2rem}
+  h2{font-size:var(--subheading);margin:clamp(2.4rem,5vw,3.4rem) 0 1.2rem}
   dl{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin:1.5rem 0}
   dl div{display:flex;flex-direction:column-reverse;justify-content:end;gap:.45rem;background:var(--tint);padding:clamp(.65rem,2vw,1.3rem);border-radius:.85rem}
   dd{margin:0;color:var(--olive);font:clamp(1.75rem,4vw,2.7rem) var(--serif)}

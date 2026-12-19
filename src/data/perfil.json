@@ -26,7 +26,7 @@
       },
       "description": {
         "es": "Trabajé con PostgreSQL, SQL avanzado, restricciones y sentencias DDL y DML. También utilicé MongoDB y herramientas de IA generativa.",
-        "en": "I worked with PostgreSQL, advanced SQL, constraints, DDL and DML, and used MongoDB and generative AI tools."
+        "en": "I worked with PostgreSQL and MongoDB, wrote advanced SQL queries, defined constraints and used generative AI tools."
       },
       "summary": {
         "es": "Desarrollé lógica de negocio en Java 8 y componentes en Angular.",
@@ -46,7 +46,7 @@
       },
       "summary": {
         "es": "Impartí clases individuales de programación.",
-        "en": "I taught programming one-to-one."
+        "en": "I gave one-to-one programming lessons."
       }
     }
   ],
@@ -106,7 +106,11 @@
   },
   "school": "Santa Joaquina de Vedruna",
   "goal": {
-    "es": "Quiero crecer como desarrollador backend con Java y Spring Boot, diseñar APIs y aprender a probarlas en equipo.",
-    "en": "I want to grow as a Java and Spring Boot backend developer, designing APIs and learning how to test them with a team."
+    "es": "Quiero trabajar en equipo diseñando y probando APIs con Java y Spring Boot.",
+    "en": "I’d like to work on a team building and testing APIs with Java and Spring Boot."
+  },
+  "availability": {
+    "es": "Busco mi primer empleo en desarrollo web",
+    "en": "I’m looking for my first web development role"
   }
 }

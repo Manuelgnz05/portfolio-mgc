@@ -1,5 +1,5 @@
 ---
-import {name,role,intro} from '../data/profile.mjs';
+import {name,role,stack,city,availability} from '../data/profile.mjs';
 import Viewer from '../components/Viewer.astro';
 import { ClientRouter } from "astro:transitions";
 const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
@@ -8,10 +8,25 @@ const analytics = import.meta.env.PUBLIC_GOATCOUNTER_SITE;
 const { missing = false, project, summary, slug, recruiter } = Astro.props;
 const home = new URL(base+'/', Astro.site);
 const title = project ? project + ' · '+name : missing ? '404 · MGC' : name+' · '+(en?role.en:role.es)+' | Java · Spring Boot';
-const description = summary ?? (en?intro.en:intro.es);
+const lang = en?'en':'es';
+const description = summary ?? (en
+  ? `${name}, a web developer based in ${city.en}. Java and Spring Boot projects, internship experience and CV. ${availability.en}.`
+  : `${name}, desarrollador web en ${city.es}. Proyectos con Java y Spring Boot, prácticas y CV. ${availability.es}.`);
 const route = recruiter ? 'recruiter/' : slug ? 'projects/'+slug+'/' : '';
 const image = new URL('share-'+(slug || 'mgc')+'-'+(en?'en':'es')+'.jpg',home);
 const canonical = new URL((en?'en/':'')+route,home);
+const person = {
+  '@type':'Person','@id':home.href+'#manuel',name,
+  jobTitle:role[lang],url:home.href,knowsAbout:[...stack,'REST','SQL'],
+  image:new URL('manuel.webp',home).href,
+  sameAs:['https://github.com/Manuelgnz05','https://www.linkedin.com/in/manuel-gonz%C3%A1lez-caballero/']
+};
+const page = {
+  '@type':slug?'WebPage':'ProfilePage','@id':canonical.href+'#page',
+  url:canonical.href,name:title,description,inLanguage:lang,
+  author:{'@id':person['@id']},
+  mainEntity:slug?{'@type':'CreativeWork',name:project,description,url:canonical.href}:{'@id':person['@id']}
+};
 ---
 <!doctype html>
 <html lang={en?'en':'es'}>
@@ -29,6 +44,8 @@ const canonical = new URL((en?'en/':'')+route,home);
     </script>}
     <ClientRouter fallback="swap" />
     <meta charset="utf-8" />
+    <meta name="author" content={name}/>
+    <meta name="referrer" content="no-referrer"/>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="icon" href={base + '/favicon-32.png'} />
@@ -58,10 +75,8 @@ const canonical = new URL((en?'en/':'')+route,home);
       <meta property="og:image:alt" content={title} />
       <meta name="twitter:card" content="summary_large_image" />
       <script type="application/ld+json" set:html={JSON.stringify({
-        '@context':'https://schema.org','@type':'Person',name,
-        jobTitle:en?role.en:role.es,url:home.href,
-        image:new URL('manuel.webp',home).href, sameAs:['https://github.com/Manuelgnz05','https://www.linkedin.com/in/manuel-gonz%C3%A1lez-caballero/']
-      })} />
+        '@context':'https://schema.org','@graph':[person,page]
+      }).replaceAll('<','\\u003c')} />
     </>}
     <script is:inline data-astro-rerun>
       try {

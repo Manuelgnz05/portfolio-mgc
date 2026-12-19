@@ -16,6 +16,14 @@ Java · Spring Boot · Angular · Astro
 
 </div>
 
+## Versión 1.0.0
+
+Busco mi primer empleo en desarrollo web. Me interesa diseñar y probar APIs con Java y Spring Boot.
+
+La disponibilidad se configura en `src/data/perfil.json`. La portada y las fichas para selección comparten esos datos. El caso de estudio de PalCole distingue las decisiones de diseño del comportamiento comprobado con JUnit.
+
+Al ejecutar `npm run build`, `tests/privacy.mjs` revisa el HTML, los formatos publicados, los metadatos de imágenes y las dos copias autorizadas del CV. Si está instalado Poppler, también examina el texto de los PDF con `pdftotext`. Estas comprobaciones son parciales. Revisa visualmente las nuevas capturas y los documentos antes de sustituirlos.
+
 ## Trabajo destacado
 
 Durante un mes de prácticas en NTT DATA desarrollé lógica de negocio en Java y componentes en Angular. En este portfolio explico cómo aplico las reglas de negocio, diseño servicios y compruebo los cambios antes de publicar.
