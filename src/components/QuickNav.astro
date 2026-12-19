@@ -1,0 +1,90 @@
+---
+const en=/\/en(?:\/|$)/.test(Astro.url.pathname);
+const home=import.meta.env.BASE_URL.replace(/\/$/,'')+(en?'/en/':'/');
+const items=[
+ ['#inicio','Inicio','Home'],['#proyectos','Proyectos','Projects'],
+ ['projects/palcole/','PalCole','PalCole'],['projects/portfolio/','Portfolio MGC','Portfolio MGC'],
+ ['projects/tfg/','TFG · Catálogo de APIs','Final project · API marketplace'],
+ ['#experiencia','Sobre mí y experiencia','About me and experience'],
+ ['#skills','Tecnologías','Tech stack'],['#educacion','Formación','Education'],
+ ['#idiomas','Idiomas','Languages'],['#contacto','Contacto','Contact']
+];
+const title=en?'Go to':'Ir a';
+---
+<button id="jump" hidden aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label={title+' (Ctrl + K)'} title={title+' (Ctrl + K)'}>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+</button>
+<dialog id="quick" aria-labelledby="quick-title">
+  <form method="dialog"><strong id="quick-title">{title}</strong><button aria-label={en?'Close':'Cerrar'}>×</button></form>
+  <input type="search" autofocus placeholder={en?'Find a project or section':'Buscar proyecto o sección'} aria-label={title}/>
+  <div>{items.map(([path,es,uk])=><a href={home+path}>{en?uk:es}<span aria-hidden="true">↗</span></a>)}</div>
+  <p hidden role="status">{en?'No results':'Sin resultados'}</p>
+</dialog>
+<script>
+  document.addEventListener('astro:page-load',()=>{
+    const button=document.querySelector<HTMLButtonElement>('#jump');
+    if(!button)return;
+    const dialog=document.querySelector<HTMLDialogElement>('#quick')!;
+    const input=dialog.querySelector('input')!;
+    const links=Array.from(dialog.querySelectorAll('a'));
+    const clean=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+    function filter(){
+      links.forEach(a=>a.hidden=!clean(a.textContent!).includes(clean(input.value)));
+      dialog.querySelector('p')!.hidden=links.some(a=>!a.hidden);
+    }
+    input.oninput=filter;
+    links.forEach(a=>a.onclick=()=>dialog.close());
+    button.hidden=false;
+    button.onclick=()=>{input.value='';filter();dialog.showModal();input.focus()};
+    dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+    dialog.onkeydown=e=>{
+      if(e.key==='Escape'){e.preventDefault();dialog.close();return}
+      const choices=links.filter(a=>!a.hidden);
+      if(e.key==='Enter'&&e.target===input){e.preventDefault();choices[0]?.click()}
+      if(['ArrowDown','ArrowUp'].includes(e.key)&&choices.length){
+        e.preventDefault();
+        const i=choices.indexOf(document.activeElement as HTMLAnchorElement);
+        choices[e.key==='ArrowDown'?(i+1)%choices.length:(i<=0?choices.length:i)-1].focus();
+      }
+    };
+    const controller=new AbortController();
+    document.addEventListener('keydown',e=>{
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('#viewer[open]')){
+        e.preventDefault();if(dialog.open)dialog.close();else button.click();
+      }
+    },{signal:controller.signal});
+    document.addEventListener('astro:before-swap',()=>controller.abort(),{once:true});
+  });
+  // Keep the current section and its relative offset when translating.
+  let reading:{path:string;index:number;offset:number;opened:boolean[]}|undefined;
+  const blocks=()=>Array.from(document.querySelectorAll<HTMLElement>('main > section, main > .formacion, main.wrap > *'));
+  document.addEventListener('click',e=>{
+    const a=(e.target as Element).closest<HTMLAnchorElement>('a.lang');
+    if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+    a.hash='';
+    const list=blocks();
+    const index=list.findLastIndex(el=>el.getBoundingClientRect().top<=100);
+    if(index<0||scrollY<5)return;
+    const box=list[index].getBoundingClientRect();
+    reading={path:a.pathname,index,offset:(100-box.top)/Math.max(1,box.height),opened:Array.from(document.querySelectorAll('main details'),d=>(d as HTMLDetailsElement).open)};
+  },true);
+  document.addEventListener('astro:page-load',()=>{
+    const saved=reading;reading=undefined;
+    if(saved?.path!==location.pathname)return;
+    document.querySelectorAll<HTMLDetailsElement>('main details').forEach((d,i)=>d.open=!!saved.opened[i]);
+    requestAnimationFrame(()=>{
+    const box=blocks()[saved.index]?.getBoundingClientRect();
+    if(box)window.scrollTo({top:scrollY+box.top+saved.offset*box.height-100,behavior:'instant'});
+    });
+  });
+</script>
+<style>
+  button{border:0;background:none;color:inherit;cursor:pointer;font-size:1.55rem;display:grid;place-items:center;min-height:40px;padding:.25rem}
+  #quick{padding:1.2rem;width:min(92vw,480px);max-height:80dvh;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:1rem;text-align:left}
+  #quick::backdrop{background:#121711aa;backdrop-filter:blur(5px)}
+  form,a{display:flex;align-items:center;justify-content:space-between}
+  input{width:100%;border:1px solid var(--rule);background:var(--tint);color:inherit;border-radius:.5rem;padding:.8rem;margin:.5rem 0;font:inherit}
+  a{padding:.62rem;border-radius:.4rem;font:1rem/1.5 Arial}
+  a:hover,a:focus{background:var(--tint)}
+  @media(max-width:365px){#jump{padding:0}}
+</style>

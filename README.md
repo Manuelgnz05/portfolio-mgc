@@ -36,7 +36,13 @@ La ruta `/en/` comparte la página y los componentes de la versión española. P
 
 ## Despliegue
 
-Cada push a `main` ejecuta `.github/workflows/astro.yml` para compilar y publicar `dist/`. La ruta base es `/portfolio-mgc`. El botón del CV utiliza el archivo público `CV-ES.pdf` del repositorio de perfil. El contacto abre el cliente de correo del visitante.
+GitHub Actions publica en cada push a `main`, al ejecutar el flujo manualmente y con una ejecución diaria programada a las 04:27 UTC. La ruta base es `/portfolio-mgc`. En cada compilación, `media.mjs` obtiene los dos CV públicos y comprueba su formato antes de generar la web. Descarga y vista previa comparten la misma copia. Si los PDF fallan, se conserva la publicación anterior.
+
+`sync.mjs` consulta únicamente los últimos cambios públicos de PalCole (Astro, React y backend), Portfolio MGC y la documentación del TFG. Genera las fechas y enlaces a los commits en un archivo temporal. Si una consulta falla, la ficha conserva su contenido editorial y omite la fecha. Las fases del TFG se revisan manualmente para evitar confundir un cambio de documentación con una función terminada.
+
+Ctrl + K o ⌘ + K abre la búsqueda. El selector de idioma conserva la posición y los apartados desplegados. La galería admite ampliación y pantalla completa.
+
+El formulario usa FormSubmit por defecto. El propietario debe confirmar el primer correo de activación. También se ofrece un enlace de correo con el texto del formulario. Las pruebas interceptan las solicitudes sin enviar mensajes.
 
 ## Experiencia bilingüe
 
@@ -46,7 +52,7 @@ Ambas rutas comparten los componentes Astro. Pair.astro reserva el espacio de la
 
 Sin configuración adicional, el formulario valida los campos y prepara un borrador en el cliente de correo. El visitante revisa el contenido antes de enviarlo. La web no registra visitas por defecto.
 
-En las variables de GitHub Actions se pueden configurar dos valores públicos opcionales. PUBLIC_CONTACT_URL admite la URL de un formulario de Formspree ya activado. El campo _gotcha funciona como trampa para bots. PUBLIC_GOATCOUNTER_SITE admite el identificador de un sitio de GoatCounter. No se carga el contador cuando el navegador indica Do Not Track o Global Privacy Control. No guardes secretos en variables PUBLIC_.
+En las variables de GitHub Actions se pueden configurar dos valores públicos opcionales. PUBLIC_CONTACT_URL admite la URL de un formulario de Formspree ya activado. El campo _gotcha funciona como trampa para bots. PUBLIC_GOATCOUNTER_SITE admite el identificador de un sitio de GoatCounter. Para estadísticas privadas configura el panel de GoatCounter con acceso restringido. Se cuentan páginas y clics de descarga de CV por idioma, sin enviar los campos del formulario. No se carga el contador cuando el navegador indica Do Not Track o Global Privacy Control. No guardes secretos en variables PUBLIC_.
 
 ## Pruebas y publicación
 

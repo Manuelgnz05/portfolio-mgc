@@ -8,6 +8,10 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
     <button aria-label={en?'Close':'Cerrar'}>×</button>
   </form>
   <div id="media"></div>
+  <div class="tools" hidden>
+    <button type="button" class="zoom" aria-pressed="false">{en?'Zoom':'Ampliar'} ×2</button>
+    <button type="button" class="full" aria-pressed="false">{en?'Full screen':'Pantalla completa'}</button>
+  </div>
   <div class="paging" hidden>
     <button type="button" aria-label={en?'Previous image':'Imagen anterior'}>←</button>
     <span aria-live="polite"></span>
@@ -20,9 +24,35 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
     const media=viewer.querySelector('#media')!;
     const paging=viewer.querySelector<HTMLElement>('.paging')!;
     const slides=Array.from(document.querySelectorAll<HTMLAnchorElement>('.shots [data-zoom]'));
+    const tools=viewer.querySelector<HTMLElement>('.tools')!;
+    const zoom=tools.querySelector<HTMLButtonElement>('.zoom')!;
+    const full=tools.querySelector<HTMLButtonElement>('.full')!;
+    function magnify(on:boolean){
+      viewer.classList.toggle('magnified',on);
+      zoom.setAttribute('aria-pressed',String(on));
+      media.scrollLeft=on?(media.scrollWidth-media.clientWidth)/2:0;
+      media.scrollTop=on?(media.scrollHeight-media.clientHeight)/2:0;
+    }
+    let ownsFullscreen=false;
+    const expand=(on:boolean)=>{
+      viewer.classList.toggle('expanded',on);
+      full.setAttribute('aria-pressed',String(on));
+    };
+    zoom.onclick=()=>magnify(!viewer.classList.contains('magnified'));
+    full.onclick=async()=>{
+      if(ownsFullscreen && document.fullscreenElement){await document.exitFullscreen();return}
+      if(viewer.classList.contains('expanded')){expand(false);return}
+      // Modal dialogs cannot enter native fullscreen. Expand their document instead.
+      expand(true);
+      if(!document.fullscreenElement && document.fullscreenEnabled){
+        ownsFullscreen=true;
+        try{await document.documentElement.requestFullscreen()}catch{ownsFullscreen=false}
+      }
+    };
     let index=-1;
     function move(step:number){
       if(index<0)return;
+      magnify(false);
       index=(index+step+slides.length)%slides.length;
       const link=slides[index];
       const img=media.querySelector('img')!;
@@ -40,15 +70,19 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
     const events=new AbortController();
     document.addEventListener('astro:before-swap',()=>events.abort(),{once:true});
     const options={passive:true,signal:events.signal};
+    document.addEventListener('fullscreenchange',()=>{if(ownsFullscreen&&!document.fullscreenElement){ownsFullscreen=false;expand(false)}},options);
     media.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:undefined},options);
     media.addEventListener('touchcancel',()=>{start=undefined},options);
     media.addEventListener('touchend',e=>{
-      if(!start||e.touches.length)return;
+      if(!start||e.touches.length||viewer.classList.contains('magnified'))return;
       const end=e.changedTouches[0], dx=end.clientX-start.clientX;
       if(Math.abs(dx)>48 && Math.abs(dx)>1.5*Math.abs(end.clientY-start.clientY))move(dx<0?1:-1);
       start=undefined;
     },options);
-    viewer.onclose=()=>{ if (!viewer.open) media.replaceChildren(); };
+    viewer.onclose=()=>{ if (!viewer.open){
+      if(ownsFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+      expand(false);magnify(false);media.replaceChildren();
+    } };
     viewer.onclick=e=>{if(e.target===viewer) viewer.close()};
     document.querySelectorAll<HTMLElement>('[data-preview],[data-zoom]').forEach(trigger=>{
       trigger.onclick=e=>{
@@ -71,6 +105,7 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
         media.replaceChildren(item);
         index=slides.indexOf(trigger as HTMLAnchorElement);
         paging.hidden=index<0;
+        tools.hidden=!!pdf;
         viewer.classList.toggle('browsing',index>=0);
         if(index>=0)move(0);
         viewer.showModal();
@@ -87,6 +122,16 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
   });
 </script>
 <style>
+  .tools{display:flex;justify-content:center;gap:.6rem;padding:.4rem}
+  .tools button{font:600 .85rem/1.3 Arial;border:1px solid var(--rule);padding:.6rem .8rem;border-radius:2rem}
+  .tools [aria-pressed=true]{color:var(--paper);background:var(--ink)}
+  dialog.expanded{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;margin:0}
+  dialog:has(.tools:not([hidden]))[open]{display:flex;flex-direction:column}
+  #media:has(img){overflow:auto;min-height:0;background:#1b2019;overscroll-behavior:contain}
+  .expanded #media{flex:1}
+  dialog.expanded #media :global(img){height:100%;max-height:none}
+  dialog.magnified #media:has(img){height:65dvh}
+  dialog.magnified #media :global(img){width:200%;height:200%;max-height:none;max-width:none;touch-action:auto}
   .paging { display:flex;align-items:center;justify-content:center;gap:2rem;font:1rem var(--mono) }
   .paging button { min-width:48px;min-height:48px }
   .browsing #media :global(img){height:min(68dvh,740px);touch-action:pan-y pinch-zoom}

@@ -17,13 +17,14 @@ const email = 'manuelgonzalezcaballero05@gmail.com';
     <span role="status" id="feedback"></span>
     <p><Pair en="Seville, Spain · Driving licence and own car" es="Sevilla, España · Permiso B y vehículo propio" /></p>
     </div>
-    <form id="message" data-endpoint={endpoint} hidden>
+    <form id="message" data-endpoint={endpoint || 'https://formsubmit.co/ajax/'+email} hidden>
       <label>{en?'Name':'Nombre'}<input name="name" autocomplete="name" required minlength="2" maxlength="80"  /></label>
       <label>{en?'Your email':'Tu correo'}<input name="email" type="email" autocomplete="email" maxlength="160" required /></label>
       <label class="trap" aria-hidden="true">Website<input name="_gotcha" tabindex="-1" autocomplete="off" /></label>
       <label>{en?'Message':'Mensaje'}<textarea rows="4" name="message" required minlength="10" maxlength="900"></textarea></label>
-      <p>{endpoint ? <Pair es="El mensaje se enviará mediante Formspree para responder a tu consulta." en="Formspree will deliver your message so I can reply." /> : <Pair es="Se abrirá tu aplicación de correo para que revises y envíes el mensaje." en="Your email app will open so you can review and send your message." />}</p>
-      <button type="submit" class="button primary">{endpoint ? (en?'Send message':'Enviar mensaje') : (en?'Open email app':'Abrir correo')}</button>
+      <p><Pair es={'Al enviar, '+(endpoint?'Formspree':'FormSubmit')+' procesará tus datos para entregarme el mensaje.'} en={'When you submit, '+(endpoint?'Formspree':'FormSubmit')+' will process your details to deliver your message.'}/></p>
+      <button type="submit" class="button primary">{en?'Send message':'Enviar mensaje'}</button>
+      <a id="mail-backup" href={'mailto:'+email}>{en?'Use email instead':'Usar mi correo'}</a>
       <p role="status" id="result"></p>
     </form>
   </div>
@@ -46,6 +47,12 @@ const email = 'manuelgonzalezcaballero05@gmail.com';
     const form = document.querySelector<HTMLFormElement>('#message')!;
     const result = document.querySelector<HTMLElement>('#result')!;
     const submit = form.querySelector('button')!;
+    const backup=form.querySelector<HTMLAnchorElement>('#mail-backup')!;
+    backup.onclick=()=>{
+      const values=new FormData(form);
+      const body=['message','name','email'].map(k=>String(values.get(k)||'').trim()).join('\n\n');
+      backup.href='mailto:'+copy.dataset.email+'?subject=Portfolio%20MGC&body='+encodeURIComponent(body);
+    };
     form.hidden = false;
     form.onsubmit = async event => {
       event.preventDefault();
@@ -56,21 +63,16 @@ const email = 'manuelgonzalezcaballero05@gmail.com';
         result.textContent = en ? 'Please check your name and message.' : 'Revisa tu nombre y el mensaje.';
         return;
       }
-      const endpoint = form.dataset.endpoint;
-      if (!endpoint) {
-        const body = value('message')+'\n\n'+value('name')+'\n'+value('email');
-        const href = 'mailto:'+copy.dataset.email+'?subject=Portfolio%20MGC&body='+encodeURIComponent(body);
-        result.textContent = en?'If no app opens, copy the email address above.':'Si no se abre tu aplicación, copia la dirección de arriba.';
-        window.location.href = href;
-        return;
-      }
+      const endpoint = form.dataset.endpoint!;
       result.textContent = en?'Sending…':'Enviando…';
       submit.disabled = true;
       try {
-        const response = await fetch(endpoint,{method:'POST',body:data,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
+        const response = await fetch(endpoint,{method:'POST',body:data,credentials:'omit',referrerPolicy:'origin',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
         if (!response.ok) throw new Error();
+        const answer=await response.json();
+        if(endpoint.startsWith('https://formsubmit.co/') && String(answer.success)!=='true')throw Error();
         form.reset();
-        result.textContent = en?'Message sent. Thank you!':'Mensaje enviado. ¡Gracias!';
+        result.textContent = en?'Message accepted for delivery. Thank you!':'Mensaje aceptado para envío. ¡Gracias!';
       } catch {
         result.textContent = en?'Delivery failed. Please email me directly.':'No se pudo enviar. Escríbeme por correo.';
       } finally { submit.disabled = false; }
@@ -84,6 +86,7 @@ const email = 'manuelgonzalezcaballero05@gmail.com';
   input,textarea { width:100%; margin:.35rem 0 1rem; font:inherit; border:1px solid var(--muted); border-radius:.4rem; padding:.6rem; color:inherit; background:var(--paper) }
   textarea { resize:vertical }
   .trap { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(100%) }
+  #mail-backup{display:block;width:fit-content;font-size:.95rem;margin:.9rem 0 0 0;text-decoration:underline}
   form p { font-size:.92rem }
   form .button { margin:1.2rem 0 0 }
   @media(max-width:900px){ .contact { grid-template-columns:1fr; gap:1.5rem } }

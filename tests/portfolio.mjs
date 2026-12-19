@@ -75,6 +75,24 @@ try {
     await node.click();
     assert.equal(await node.getAttribute('aria-pressed'),'true');
     assert.ok(await page.locator('#message').evaluate(form=>!form.checkValidity()));
+    await page.keyboard.press('Control+k');
+    await page.locator('#quick input').fill('PalCole');
+    assert.equal(await page.locator('#quick a:visible').count(),1);
+    await page.keyboard.press('Escape');
+    const form=page.locator('#message');
+    const endpoint=await form.getAttribute('data-endpoint');
+    assert.match(endpoint,/^https:\/\/(formsubmit\.co\/ajax|formspree\.io\/f)\//);
+    let attempt=0;
+    await page.route(endpoint,route=>route.fulfill({status:++attempt===1?503:200,json:{success:true},headers:{'Access-Control-Allow-Origin':'*'}}));
+    await form.locator('[name=name]').fill('QA');
+    await form.locator('[name=email]').fill('qa@example.com');
+    await form.locator('textarea').fill('Testing locally');
+    await form.locator('button').click();
+    await page.waitForFunction(()=>document.querySelector('#result').textContent.match(/failed|No se pudo/));
+    assert.equal(await form.locator('textarea').inputValue(),'Testing locally');
+    await form.locator('button').click();
+    await page.waitForFunction(()=>document.querySelector('#message textarea').value==='');
+    assert.equal(attempt,2);
     await page.locator('[data-preview]').click();
     assert.ok(await page.locator('#viewer iframe').isVisible());
     await page.keyboard.press('Escape');
@@ -85,10 +103,16 @@ try {
     assert.ok(await zoomed.isVisible());
     await page.keyboard.press('Escape');
     await page.evaluate(()=>window.mgcTest=true);
-    await page.locator('.lang').click();
+    await page.locator('#viewer').waitFor({state:'hidden'});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    await page.evaluate(()=>window.scrollTo(0,document.querySelector('#experiencia').offsetTop+180));
+    const readingY=await page.evaluate(()=>document.querySelector('#experiencia').getBoundingClientRect().top);
+    assert.ok(Math.abs(readingY+180)<2);
+    await page.locator('.lang').evaluate(link=>link.click());
     await page.waitForFunction(lang=>document.documentElement.lang!==lang,lang);
     assert.ok(await page.evaluate(()=>window.mgcTest));
-    await page.locator('a[href$="/projects/palcole/"]').first().click();
+    await page.waitForFunction(y=>Math.abs(document.querySelector('#experiencia').getBoundingClientRect().top-y)<5,readingY);
+    await page.locator('main a[href$="/projects/palcole/"]').first().click();
     await page.locator('main h1').filter({hasText:'PalCole'}).waitFor();
     assert.equal(await page.locator('#try-palcole, #palcole').count(),0);
     await page.close();
@@ -117,6 +141,10 @@ try {
     assert.ok(response.ok());
     assert.equal(await page.locator('#try-palcole, #palcole, [src*="/demo-"]').count(),0);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,path+slug);
+    for(const entry of await page.locator('.activity').all()){
+      assert.match(await entry.innerText(),path?/Latest change/:/Último cambio/);
+      assert.match(await entry.getAttribute('href'),/\/commit\/[a-f0-9]{40}$/);
+    }
     if(slug){
       await page.evaluate(()=>{
         Object.defineProperty(navigator,'share',{value:undefined,configurable:true});
@@ -130,6 +158,14 @@ try {
       assert.equal(await shots.count(),4);
       assert.match(await shots.first().getAttribute('href'),/-mobile.webp$/);
       await shots.first().click();
+      await page.locator('#viewer .zoom').click();
+      assert.ok(await page.locator('#media').evaluate(el=>el.scrollWidth>el.clientWidth && getComputedStyle(el).overflowX==='auto'));
+      await page.locator('#viewer .zoom').click();
+      await page.locator('#viewer .full').click();
+      await page.locator('#viewer.expanded').waitFor();
+      await page.waitForFunction(()=>!!document.fullscreenElement || !document.fullscreenEnabled);
+      await page.locator('#viewer .full').click();
+      await page.locator('#viewer.expanded').waitFor({state:'detached'});
       await page.keyboard.press('ArrowLeft');
       assert.equal(await page.locator('#viewer img').getAttribute('src'),await shots.last().getAttribute('href'));
       await page.locator('.paging button').last().click();

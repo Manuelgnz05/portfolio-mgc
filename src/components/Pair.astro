@@ -1,7 +1,7 @@
 ---
 interface Props { es: string; en: string }
 const {es,en} = Astro.props;
-const english = /\/en\/?$/.test(Astro.url.pathname);
+const english = /\/en(?:\/|$)/.test(Astro.url.pathname);
 ---
 <span class="pair"><span>{english?en:es}</span><span aria-hidden="true" data-size={english?es:en}></span></span>
 <style>

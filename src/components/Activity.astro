@@ -1,0 +1,14 @@
+---
+import activity from '../data/activity.json';
+import Pair from './Pair.astro';
+const {slug}=Astro.props;
+const entry=(activity as Record<string,{date:string,url:string}>)[slug];
+const date=entry?.date.slice(0,10);
+---
+{entry && <a class="activity" href={entry.url}>
+  <Pair es="Último cambio" en="Latest change"/> · <time datetime={entry.date}>{date}</time> ↗
+</a>}
+<style>
+  .activity{display:block;width:fit-content;font:.82rem/1.5 var(--mono);color:inherit;margin:.8rem 0;opacity:.94}
+  @media print{.activity{display:none!important}}
+</style>

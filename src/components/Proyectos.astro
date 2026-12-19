@@ -1,6 +1,7 @@
 ---
 import Architecture from './Architecture.astro';
 import Pair from './Pair.astro';
+import Activity from './Activity.astro';
 import projects from '../data/proyectos.json';
 import Proyecto from './Proyecto.astro';
 const en = /\/en\/?$/.test(Astro.url.pathname);
@@ -13,6 +14,7 @@ const en = /\/en\/?$/.test(Astro.url.pathname);
     <article id="tfg" aria-labelledby="tfg-title">
       <p class="label"><Pair es="TFG · En diseño" en="Final project · Design phase" /></p>
       <h3 id="tfg-title"><Pair es="Catálogo de APIs por suscripción" en="Subscription API marketplace" /></h3>
+      <Activity slug='tfg'/>
       <p><Pair
         es="Estoy diseñando una plataforma de microservicios para que los desarrolladores puedan comparar APIs, elegir un plan y consultar cuántas peticiones les quedan."
         en="I’m designing a microservices platform where developers can compare APIs, choose a plan and see how many requests they have left."

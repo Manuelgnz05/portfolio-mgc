@@ -1,4 +1,5 @@
 ---
+import Activity from './Activity.astro';
 import Architecture from './Architecture.astro';
 import Pair from './Pair.astro';
 interface Props {
@@ -46,6 +47,7 @@ const lessons = palcole ? [
     </div>}
   </div>
   <h3>{project.title}</h3>
+  <Activity slug={palcole?'palcole':'portfolio'}/>
   <p><Pair es={project.description} en={palcole
     ? 'A classmate and I built a marketplace for school supplies. Buyers reserve an item, confirm receipt and can then review the seller.'
     : 'I designed and published this bilingual site on GitHub Pages with Astro components, light and dark themes and automated browser tests.'} /></p>

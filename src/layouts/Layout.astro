@@ -35,6 +35,7 @@ const canonical = new URL((en?'en/':'')+route,home);
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonical.href} />
       <meta property="og:image" content={image.href} />
+      <meta property="og:image:type" content="image/jpeg" />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta property="og:site_name" content="MGC · Manuel González Caballero" />
@@ -79,7 +80,14 @@ const canonical = new URL((en?'en/':'')+route,home);
     </script>
     {!missing && analytics && /^[a-z0-9-]+$/.test(analytics) &&
       <script is:inline data-site={analytics}>
-        if (navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl) {
+        if (navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl && !window.mgcAnalyticsStarted) {
+          window.mgcAnalyticsStarted=true;
+          document.addEventListener('click',event=>{
+            if(event.target.closest('a[data-cv]')){
+              const lang=document.documentElement.lang;
+              window.goatcounter?.count?.({path:'cv-download-'+lang,title:'CV '+lang,event:true,referrer:''});
+            }
+          });
           const tracker = document.createElement('script');
           tracker.src = 'https://gc.zgo.at/count.js';
           tracker.dataset.goatcounter = 'https://'+document.currentScript.dataset.site+'.goatcounter.com/count';

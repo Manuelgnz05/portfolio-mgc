@@ -1,4 +1,5 @@
 ---
+import QuickNav from './QuickNav.astro';
 import Pair from './Pair.astro';
 import ThemeToggle from './ThemeToggle.astro';
 const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
@@ -14,6 +15,7 @@ const links = [
     <nav id="nav" aria-label={en?'Main':'Principal'}>
       {links.map(([id, es, english]) => <a href={'#'+id}><Pair es={es} en={english} /></a>)}
     </nav>
+    <QuickNav />
     <a class="lang" lang={en?'es':'en'} hreflang={en?'es':'en'} href={base+(en?'/':'/en/')} aria-label={en?'ES · Ver en español':'EN · View in English'}>{en?'ES':'EN'}</a>
     <ThemeToggle />
     <button id="open" aria-expanded="false" aria-controls="nav">{en?'Menu':'Menú'}</button>
@@ -91,6 +93,7 @@ const links = [
     .brand:hover img { transform: rotate(-5deg); transition: transform .25s }
     @keyframes monogram { from { transform: translateX(-6px) scale(.9); clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
   }
+  @media(max-width:400px){.bar{gap:.55rem}}
   @media(max-width: 950px) {
     .bar { height: 66px }
     .bar > .brand { margin-right: auto }

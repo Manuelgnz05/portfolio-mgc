@@ -3,6 +3,7 @@ import {writeFile} from 'node:fs/promises';
 
 // Match the portrait crop in the original hero at each display density.
 if(!process.argv.includes('--thumbnails')) {
+await import('./sync.mjs');
 for (const width of [360,480,640,720]) {
   await sharp('public/manuel.webp').extract({left:331,top:0,width:720,height:720})
     .resize(width).webp({quality:85}).toFile('public/manuel-'+width+'.webp');
@@ -35,7 +36,18 @@ for (const lang of ['es','en']) {
         <text x="63" y="385" font-style="italic" fill="#c6d6a5">${lines[1]}</text>
       </g>
     </svg>`);
-    const photo=await sharp('public/manuel-640.webp').resize(360,480).png().toBuffer();
+      const assets={mgc:'manuel-640.webp',palcole:'palcole/market-mobile.webp',portfolio:'mgc.webp'};
+    const map=Buffer.from(`<svg width="360" height="480" xmlns="http://www.w3.org/2000/svg">
+      <rect width="360" height="480" rx="28" fill="#303b2e"/>
+      <path d="M180 94V385M165 240H52V160M190 240H308V320" fill="none" stroke="#b3c598" stroke-width="3"/>
+      <g text-anchor="middle" font-family="monospace" font-size="24" fill="#202820">
+      ${['Gateway','Core','Pricing'].map((name,i)=>'<rect x="83" y="'+(54+i*150)+'" width="194" height="72" rx="14" fill="#dbe9c2"/><text x="180" y="'+(98+i*150)+'">'+name+'</text>').join('')}
+      </g><circle cx="52" cy="160" r="8" fill="#fff"/><circle cx="308" cy="320" r="8" fill="#fff"/></svg>`);
+    let photo=await sharp(slug==='tfg'?map:'public/'+assets[slug])
+      .resize(360,480,{fit:slug==='portfolio'?'contain':'cover',background:'#f7f7f2',position:'centre'})
+      .flatten({background:slug==='tfg'?'#222820':'#f7f7f2'}).png().toBuffer();
+    if(slug==='portfolio')photo=await sharp(photo).resize(300,400)
+      .extend({top:40,bottom:40,left:30,right:30,background:'#f7f7f2'}).png().toBuffer();
     await sharp(svg).composite([{input:photo,left:790,top:75}]).jpeg({quality:87}).toFile('public/share-'+slug+'-'+lang+'.jpg');
   }
 }

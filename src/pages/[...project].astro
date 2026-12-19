@@ -1,5 +1,7 @@
 ---
 import PalcoleGallery from '../components/PalcoleGallery.astro';
+import QuickNav from '../components/QuickNav.astro';
+import Activity from '../components/Activity.astro';
 import Layout from '../layouts/Layout.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import ServiceMap from '../components/ServiceMap.astro';
@@ -47,11 +49,13 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
   <header class="wrap">
     <a href={home+'#proyectos'}>← {t('Proyectos','Projects')}</a>
     <a class="lang" hreflang={en?'es':'en'} href={base+(en?'/':'/en/')+'projects/'+slug+'/'}>{en?'ES':'EN'}</a>
+    <QuickNav />
     <ThemeToggle />
   </header>
   <main id="content" class="wrap">
     <p class="label">MGC / {tfg?t('TFG · En diseño','Final project · Design phase'):pal?t('Trabajo en equipo','Team project'):t('Proyecto personal','Personal project')}</p>
     <h1>{title}</h1>
+    <Activity slug={slug}/>
     <p class="lead">{summary}</p>
     <div class="share">
       <button class="button" hidden>{t('Compartir proyecto','Share project')} ↗</button>
@@ -59,6 +63,15 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
       <input hidden readonly aria-label={t('Enlace al proyecto','Project link')}/>
     </div>
     {tfg ? <>
+      <section class="milestones">
+        <h2>{t('Evolución del TFG','Project milestones')}</h2>
+        <ol>
+          <li><b>{t('Publicado','Published')}</b><a href="https://github.com/Manuelgnz05/documentos-TFG/blob/main/Propuesta%20de%20TFG.pdf">{t('Propuesta y alcance','Proposal and scope')} ↗</a></li>
+          <li><b>{t('En diseño','In design')}</b><a href="https://github.com/Manuelgnz05/documentos-TFG/blob/main/TFG_Diagramas.pdf">{t('Diagramas de arquitectura','Architecture diagrams')} ↗</a></li>
+          <li><b>{t('Previsto','Planned')}</b>{t('Integración de catálogo, claves y cuotas','Catalogue, keys and quota integration')}</li>
+          <li><b>{t('Previsto','Planned')}</b>{t('Pruebas de consumo y aislamiento','Usage and isolation testing')}</li>
+        </ol>
+      </section>
       <ServiceMap stores={stores} en={en}/>
       <h2>{t('Una base por servicio','One database per service')}</h2>
       <p>{t('Core y Usuarios usan dos instancias distintas de PostgreSQL, cada una con sus propias credenciales. Las referencias entre servicios son identificadores externos.','Core and Users use separate PostgreSQL instances with independent credentials. Services reference each other using external identifiers.')}</p>
@@ -151,6 +164,13 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
   });
 </script>
 <style>
+  .milestones ol{padding:0;list-style:none;border-left:1px solid var(--rule)}
+  .milestones li{padding:.75rem 1rem;display:grid;grid-template-columns:9rem 1fr;position:relative}
+  .milestones li:before{content:'';position:absolute;left:-.38rem;top:1.15rem;width:.62rem;height:.62rem;border:1px solid var(--olive);border-radius:50%;background:var(--paper)}
+  .milestones li:first-child:before{background:var(--olive)}
+  .milestones li:nth-child(2):before{box-shadow:0 0 0 5px var(--tint)}
+  .milestones b{font:.92rem/1.6 var(--mono);color:var(--olive)}
+  @media(max-width:540px){.milestones li{grid-template-columns:1fr}header.wrap{gap:.7rem}}
   .share{display:flex;align-items:center;flex-wrap:wrap;gap:.8rem;margin-bottom:2rem}
   .share button{background:var(--tint);color:var(--ink);border-color:var(--rule);cursor:pointer}
   .share input{width:100%;padding:.7rem;font:1rem var(--mono)}
