@@ -1,54 +1,65 @@
-<div align="center">
+**Español** · [English](README.en.md)
 
-<img src="public/mgc.webp" alt="MGC" width="118">
+# Portfolio MGC
 
-# Manuel González Caballero
+[![Manuel González Caballero · Java · Spring Boot · Angular · Sevilla](docs/images/mgc-social.jpg)](https://manuelgnz05.github.io/portfolio-mgc/?lang=es)
 
-**Desarrollador full stack · Sevilla**
+[![Última versión](https://img.shields.io/github/v/release/Manuelgnz05/portfolio-mgc?color=596c3c&label=release)](https://github.com/Manuelgnz05/portfolio-mgc/releases/latest)
+[![Pruebas y despliegue](https://github.com/Manuelgnz05/portfolio-mgc/actions/workflows/astro.yml/badge.svg?branch=main)](https://github.com/Manuelgnz05/portfolio-mgc/actions/workflows/astro.yml)
+![Astro](https://img.shields.io/badge/Astro-222820?logo=astro&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-222820?logo=typescript&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-596c3c)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-222820?logo=githubactions&logoColor=white)
 
-Java · Spring Boot · Angular · Astro
+**Busco mi primer empleo en desarrollo web.** Soy Manuel González Caballero, estudiante de 2.º de DAW en Sevilla. Durante un mes de prácticas en NTT DATA desarrollé lógica de negocio en Java y componentes en Angular. Me interesa diseñar y probar APIs con Spring Boot.
 
-[Portfolio](https://manuelgnz05.github.io/portfolio-mgc/?lang=es) · [Modo reclutador](https://manuelgnz05.github.io/portfolio-mgc/recruiter/) · [CV en español](https://manuelgnz05.github.io/portfolio-mgc/CV-ES.pdf)
+[**Ver portfolio**](https://manuelgnz05.github.io/portfolio-mgc/?lang=es) · [Modo reclutador](https://manuelgnz05.github.io/portfolio-mgc/recruiter/) · [CV en español](https://manuelgnz05.github.io/portfolio-mgc/CV-ES.pdf) · [Contacto](https://manuelgnz05.github.io/portfolio-mgc/#contacto) · [Historial de cambios](CHANGELOG.md)
 
-[English portfolio](https://manuelgnz05.github.io/portfolio-mgc/en/) · [Recruiter overview](https://manuelgnz05.github.io/portfolio-mgc/en/recruiter/) · [English CV](https://manuelgnz05.github.io/portfolio-mgc/CV-EN.pdf)
+## Escritorio y móvil
 
-[![Estado del despliegue](https://github.com/Manuelgnz05/portfolio-mgc/actions/workflows/astro.yml/badge.svg)](https://github.com/Manuelgnz05/portfolio-mgc/actions/workflows/astro.yml)
+<table>
+  <tr>
+    <td width="77%" valign="top"><a href="docs/images/portfolio-es.webp"><img src="docs/images/portfolio-es.webp" width="100%" alt="Portada de escritorio en español"></a></td>
+    <td width="23%" valign="top"><a href="docs/images/mobile-es.webp"><img src="docs/images/mobile-es.webp" width="100%" alt="Portada móvil en español"></a></td>
+  </tr>
+</table>
 
-</div>
+Capturas reales de Chrome con Playwright. Pulsa una imagen para verla a tamaño completo.
 
-## Versión 1.0.0
+## Proyectos destacados
 
-Busco mi primer empleo en desarrollo web. Me interesa diseñar y probar APIs con Java y Spring Boot.
-
-La disponibilidad se configura en `src/data/perfil.json`. La portada y las fichas para selección comparten esos datos. El caso de estudio de PalCole distingue las decisiones de diseño del comportamiento comprobado con JUnit.
-
-Al ejecutar `npm run build`, `tests/privacy.mjs` revisa el HTML, los formatos publicados, los metadatos de imágenes y las dos copias autorizadas del CV. Si está instalado Poppler, también examina el texto de los PDF con `pdftotext`. Estas comprobaciones son parciales. Revisa visualmente las nuevas capturas y los documentos antes de sustituirlos.
-
-## Trabajo destacado
-
-Durante un mes de prácticas en NTT DATA desarrollé lógica de negocio en Java y componentes en Angular. En este portfolio explico cómo aplico las reglas de negocio, diseño servicios y compruebo los cambios antes de publicar.
-
-| Caso | Qué puedes revisar |
+| Proyecto | Qué puedes explorar |
 | --- | --- |
-| [PalCole](https://manuelgnz05.github.io/portfolio-mgc/projects/palcole/#backend) | Cómo se evita una doble reserva, qué cachés se invalidan y qué pruebas cubren el conflicto. |
-| [Portfolio MGC](https://manuelgnz05.github.io/portfolio-mgc/projects/portfolio/) | Diseño bilingüe con Astro 7, TypeScript y CSS, pruebas visuales y despliegue continuo. |
-| [TFG de APIs](https://manuelgnz05.github.io/portfolio-mgc/projects/tfg/) | Diseño de siete servicios con datos independientes y recorrido de una petición con y sin cuota. |
+| [PalCole](https://manuelgnz05.github.io/portfolio-mgc/projects/palcole/#case-study) | Cómo resolvimos el caso de dos compradores que quieren reservar el mismo libro y qué comprueba la prueba con JUnit. |
+| [Portfolio MGC](https://manuelgnz05.github.io/portfolio-mgc/projects/portfolio/) | Diseño bilingüe con Astro y TypeScript, pruebas visuales y publicación en GitHub Pages. |
+| [TFG de APIs](https://manuelgnz05.github.io/portfolio-mgc/projects/tfg/) | En diseño. Siete servicios con datos independientes y tres recorridos para una petición. |
 
-[Cómo trabajo](https://manuelgnz05.github.io/portfolio-mgc/#metodo) · [Logros técnicos](https://manuelgnz05.github.io/portfolio-mgc/#logros) · [Contacto](https://manuelgnz05.github.io/portfolio-mgc/#contacto)
+[Cómo trabajo](https://manuelgnz05.github.io/portfolio-mgc/#metodo) · [Logros técnicos](https://manuelgnz05.github.io/portfolio-mgc/#logros) · [Versión estable 1.0.0](https://github.com/Manuelgnz05/portfolio-mgc/releases/tag/v1.0.0)
 
 ## Desarrollo local
 
-Usa Node.js 22.23.4 o superior y npm.
+Usa Node.js 22.23.4 o superior y npm. El flujo de GitHub Actions utiliza Node.js 24.
 
 ~~~sh
 npm ci
-npm run dev -- --background
-npx astro dev status
-npx astro dev logs
-npx astro dev stop
+npm run dev
+~~~
+
+Para probar la compilación de producción desde otra terminal, ejecuta
+
+~~~sh
 npm run build
 npm run preview
 ~~~
+
+## Pruebas y mantenimiento
+
+Las pull requests a `main` ejecutan la compilación, los controles de privacidad, Playwright, axe-core y Lighthouse. Solo se publica desde `main`. Dependabot revisa npm y GitHub Actions cada lunes y propone las actualizaciones mediante pull requests.
+
+<details>
+<summary><strong>Guía técnica y configuración</strong></summary>
+
+La disponibilidad se configura en `src/data/perfil.json`. El paso posterior a la compilación ejecuta `tests/privacy.mjs` para revisar HTML, formatos públicos, metadatos de imágenes y copias autorizadas del CV. Instala Poppler para analizar el texto de los PDF en local. GitHub Actions exige esa comprobación. Revisa también cada captura y documento de forma manual.
 
 ## Estructura
 
@@ -71,7 +82,7 @@ GitHub Actions publica en cada push a `main`, al ejecutar el flujo manualmente y
 
 `sync.mjs` consulta únicamente los últimos cambios públicos de PalCole (Astro, React y backend), Portfolio MGC y la documentación del TFG. Genera las fechas y enlaces a los commits en un archivo temporal. Si una consulta falla, la ficha conserva su contenido editorial y omite la fecha. Las fases del TFG se revisan manualmente para evitar confundir un cambio de documentación con una función terminada.
 
-Ctrl + K o ⌘ + K abre la búsqueda. El selector de idioma conserva la posición y los apartados desplegados. La galería admite ampliación y pantalla completa.
+Ctrl + K o ⌘ + K abre la búsqueda. El selector de idioma enlaza a la sección activa de la portada. La galería admite ampliación y pantalla completa.
 
 El formulario usa FormSubmit por defecto. El propietario debe confirmar el primer correo de activación. También se ofrece un enlace de correo con el texto del formulario. Las pruebas interceptan las solicitudes sin enviar mensajes.
 
@@ -107,7 +118,7 @@ Ejecuta `npm run dev -- --background` o `npm run build` con conexión a Internet
 
 ## Perfil para selección y navegación
 
-Las rutas `recruiter/` y `en/recruiter/` presentan la experiencia, los tres proyectos, la formación, los idiomas, el correo y el CV. En la portada, «Logros técnicos» enlaza al código y la documentación públicos. Las tecnologías se enlazan únicamente cuando hay un ejemplo de uso identificado. La vista orientativa de LinkedIn usa la imagen Open Graph de la página.
+Las rutas `recruiter/` y `en/recruiter/` presentan la experiencia, los tres proyectos, la formación, los idiomas, el correo y el CV. En la portada, «Logros técnicos» enlaza al código y la documentación públicos. Las tecnologías se enlazan únicamente cuando hay un ejemplo de uso identificado. La vista orientativa de LinkedIn y WhatsApp usa la imagen Open Graph de la página.
 
 La portada y la ficha de selección permiten descargar códigos QR en PNG, generados localmente durante la compilación para cada idioma. [QR del portfolio](https://manuelgnz05.github.io/portfolio-mgc/qr-home-es.png) · [QR de selección](https://manuelgnz05.github.io/portfolio-mgc/qr-recruiter-es.png)
 
@@ -118,3 +129,6 @@ Tras la primera visita, el service worker devuelve una página de recuperación 
 ## Dominio opcional
 
 Sin la variable `MGC_SITE_URL`, se utiliza GitHub Pages en `/portfolio-mgc/`. Para migrar a un dominio propio, configura primero la propiedad y los DNS en Pages. Define después esa variable de Actions con el origen HTTPS del sitio sin subrutas y ejecuta el flujo. La compilación adapta la ruta base, el sitemap y robots.txt. La variable por sí sola no registra el dominio ni cambia los DNS.
+
+
+</details>

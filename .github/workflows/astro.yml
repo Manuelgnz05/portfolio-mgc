@@ -2,14 +2,16 @@ name: Test and deploy MGC
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: '27 4 * * *'
 permissions:
   contents: read
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   MGC_SITE_URL: ${{ vars.MGC_SITE_URL }}
@@ -30,6 +32,7 @@ jobs:
           node-version: '24'
           cache: npm
       - uses: actions/configure-pages@v6
+        if: github.event_name != 'pull_request'
       - run: npm ci
       - name: Install PDF text extraction for the privacy check
         run: |
@@ -69,10 +72,12 @@ jobs:
           path: reports/
           retention-days: 14
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
