@@ -18,7 +18,7 @@ Java · Spring Boot · Angular · Astro
 
 ## Trabajo destacado
 
-En NTT DATA desarrollo lógica de negocio en Java y componentes en Angular. En este portfolio explico cómo aplico las reglas de negocio, diseño servicios y compruebo los cambios antes de publicar.
+Durante un mes de prácticas en NTT DATA desarrollé lógica de negocio en Java y componentes en Angular. En este portfolio explico cómo aplico las reglas de negocio, diseño servicios y compruebo los cambios antes de publicar.
 
 | Caso | Qué puedes revisar |
 | --- | --- |
@@ -58,7 +58,7 @@ La ruta `/en/` comparte la página y los componentes de la versión española. P
 
 ## Despliegue
 
-GitHub Actions publica en cada push a `main`, al ejecutar el flujo manualmente y con una ejecución diaria programada a las 04:27 UTC. La ruta base es `/portfolio-mgc`. En cada compilación, `media.mjs` obtiene los dos CV públicos y comprueba su formato antes de generar la web. Descarga y vista previa comparten la misma copia. Si los PDF fallan, se conserva la publicación anterior.
+GitHub Actions publica en cada push a `main`, al ejecutar el flujo manualmente y con una ejecución diaria programada a las 04:27 UTC. La ruta base es `/portfolio-mgc`. En cada compilación, `media.mjs` obtiene los dos CV públicos y comprueba su formato antes de generar la web. Descarga y vista previa comparten la misma copia. Para las dos versiones que describían las prácticas en presente, la compilación comprueba la huella del archivo original y publica la copia corregida de `cv/`. Las versiones nuevas del perfil se sincronizan automáticamente. Si los PDF fallan, se conserva la publicación anterior.
 
 `sync.mjs` consulta únicamente los últimos cambios públicos de PalCole (Astro, React y backend), Portfolio MGC y la documentación del TFG. Genera las fechas y enlaces a los commits en un archivo temporal. Si una consulta falla, la ficha conserva su contenido editorial y omite la fecha. Las fases del TFG se revisan manualmente para evitar confundir un cambio de documentación con una función terminada.
 

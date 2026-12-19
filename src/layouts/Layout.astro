@@ -8,8 +8,8 @@ const { missing = false, project, summary, slug, recruiter } = Astro.props;
 const home = new URL(base+'/', Astro.site);
 const title = project ? project + ' · Manuel González Caballero' : missing ? '404 · MGC' : 'Manuel González Caballero · '+(en?'Full-stack developer':'Desarrollador full stack')+' | Java · Spring Boot';
 const description = summary ?? (en
-  ? 'Full-stack developer in Seville. Explore my Java and Spring Boot projects, work at NTT DATA and contribution to PalCole.'
-  : 'Desarrollador full stack en Sevilla. Conoce mis proyectos con Java y Spring Boot, mi experiencia en NTT DATA y mi aportación a PalCole.');
+  ? 'Full-stack developer in Seville. Explore my Java and Spring Boot projects, one-month internship at NTT DATA and contribution to PalCole.'
+  : 'Desarrollador full stack en Sevilla. Conoce mis proyectos con Java y Spring Boot, mi mes de prácticas en NTT DATA y mi aportación a PalCole.');
 const route = recruiter ? 'recruiter/' : slug ? 'projects/'+slug+'/' : '';
 const image = new URL('share-'+(slug || 'mgc')+'-'+(en?'en':'es')+'.jpg',home);
 const canonical = new URL((en?'en/':'')+route,home);
