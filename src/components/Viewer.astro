@@ -8,11 +8,46 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
     <button aria-label={en?'Close':'Cerrar'}>×</button>
   </form>
   <div id="media"></div>
+  <div class="paging" hidden>
+    <button type="button" aria-label={en?'Previous image':'Imagen anterior'}>←</button>
+    <span aria-live="polite"></span>
+    <button type="button" aria-label={en?'Next image':'Imagen siguiente'}>→</button>
+  </div>
 </dialog>
 <script>
   document.addEventListener('astro:page-load',()=>{
     const viewer=document.querySelector<HTMLDialogElement>('#viewer')!;
     const media=viewer.querySelector('#media')!;
+    const paging=viewer.querySelector<HTMLElement>('.paging')!;
+    const slides=Array.from(document.querySelectorAll<HTMLAnchorElement>('.shots [data-zoom]'));
+    let index=-1;
+    function move(step:number){
+      if(index<0)return;
+      index=(index+step+slides.length)%slides.length;
+      const link=slides[index];
+      const img=media.querySelector('img')!;
+      img.src=viewer.querySelector('a')!.href=link.getAttribute('href')!;
+      viewer.querySelector('strong')!.textContent=img.title=img.alt=link.querySelector('img')!.alt;
+      paging.querySelector('span')!.textContent=(index+1)+' / '+slides.length;
+    }
+    paging.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>move(i?1:-1));
+    viewer.onkeydown=e=>{
+      if(index>=0 && ['ArrowLeft','ArrowRight'].includes(e.key)){
+        e.preventDefault();move(e.key==='ArrowLeft'?-1:1);
+      }
+    };
+    let start:Touch|undefined;
+    const events=new AbortController();
+    document.addEventListener('astro:before-swap',()=>events.abort(),{once:true});
+    const options={passive:true,signal:events.signal};
+    media.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:undefined},options);
+    media.addEventListener('touchcancel',()=>{start=undefined},options);
+    media.addEventListener('touchend',e=>{
+      if(!start||e.touches.length)return;
+      const end=e.changedTouches[0], dx=end.clientX-start.clientX;
+      if(Math.abs(dx)>48 && Math.abs(dx)>1.5*Math.abs(end.clientY-start.clientY))move(dx<0?1:-1);
+      start=undefined;
+    },options);
     viewer.onclose=()=>{ if (!viewer.open) media.replaceChildren(); };
     viewer.onclick=e=>{if(e.target===viewer) viewer.close()};
     document.querySelectorAll<HTMLElement>('[data-preview],[data-zoom]').forEach(trigger=>{
@@ -34,6 +69,10 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
         }
         item.src=src;
         media.replaceChildren(item);
+        index=slides.indexOf(trigger as HTMLAnchorElement);
+        paging.hidden=index<0;
+        viewer.classList.toggle('browsing',index>=0);
+        if(index>=0)move(0);
         viewer.showModal();
       };
     });
@@ -48,6 +87,11 @@ const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
   });
 </script>
 <style>
+  .paging { display:flex;align-items:center;justify-content:center;gap:2rem;font:1rem var(--mono) }
+  .paging button { min-width:48px;min-height:48px }
+  .browsing #media :global(img){height:min(68dvh,740px);touch-action:pan-y pinch-zoom}
+  @media(max-width:600px){form{gap:.5rem;font-size:.84rem;line-height:1.25}form a{flex-shrink:0;font-size:.78rem}}
+  @media(max-height:500px){.browsing #media :global(img){height:calc(90dvh - 128px)}}
   dialog { width:min(94vw,1150px); max-width:none; padding:0; border:0; background:var(--paper); color:var(--ink); border-radius:1rem; max-height:94dvh }
   dialog::backdrop { background:#11170fe0; backdrop-filter:blur(8px) }
   form { display:flex; align-items:center; gap:1rem; padding:.7rem 1rem }

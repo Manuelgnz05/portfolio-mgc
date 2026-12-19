@@ -38,6 +38,11 @@ try {
     const lang = path?'en':'es';
     const page = await open(1200,path);
     await capture(page,'portfolio-'+lang+'.png');
+    await page.emulateMedia({media:'print'});
+    const cv=await page.pdf({preferCSSPageSize:true});
+    assert.equal((cv.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1,'One A4 page '+lang);
+    assert.ok(await page.locator('.paper-contact').isVisible());
+    await page.emulateMedia({media:'screen'});
     assert.equal(await page.locator('html').getAttribute('lang'),lang);
     assert.ok((await page.locator('#inicio a[href$=".pdf"]').getAttribute('href')).endsWith('CV-'+lang.toUpperCase()+'.pdf'));
     const projects = page.locator('#proyectos');
@@ -112,9 +117,31 @@ try {
     assert.ok(response.ok());
     assert.equal(await page.locator('#try-palcole, #palcole, [src*="/demo-"]').count(),0);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,path+slug);
+    if(slug){
+      await page.evaluate(()=>{
+        Object.defineProperty(navigator,'share',{value:undefined,configurable:true});
+        Object.defineProperty(navigator,'clipboard',{value:{writeText:async url=>window.copiedUrl=url},configurable:true});
+      });
+      await page.locator('.share button').click();
+      assert.equal(await page.evaluate(()=>window.copiedUrl),'https://manuelgnz05.github.io/portfolio-mgc/'+path+slug);
+    }
     if(slug==='projects/palcole/'){
       const shots=page.locator('.shots [data-zoom]');
       assert.equal(await shots.count(),4);
+      assert.match(await shots.first().getAttribute('href'),/-mobile.webp$/);
+      await shots.first().click();
+      await page.keyboard.press('ArrowLeft');
+      assert.equal(await page.locator('#viewer img').getAttribute('src'),await shots.last().getAttribute('href'));
+      await page.locator('.paging button').last().click();
+      assert.equal(await page.locator('#viewer img').getAttribute('src'),await shots.first().getAttribute('href'));
+      await page.locator('#media').evaluate(el=>{
+        const fire=(type,x)=>{const touch=new Touch({identifier:1,target:el,clientX:x,clientY:100});el.dispatchEvent(new TouchEvent(type,{touches:type==='touchstart'?[touch]:[],changedTouches:[touch]}))};
+        fire('touchstart',260);fire('touchend',50);
+      });
+      assert.equal(await page.locator('#viewer img').getAttribute('src'),await shots.nth(1).getAttribute('href'));
+      await page.keyboard.press('Escape');
+      await page.locator('.devices button').first().click();
+      assert.match(await shots.first().getAttribute('href'),/market.webp/);
       for(const shot of await shots.all()){
         await shot.click();
         const img=page.locator('#viewer[open] img');
@@ -125,7 +152,15 @@ try {
       }
     }
     if(slug==='projects/tfg/'){
+      const cases=page.locator('.map .options button');
+      for(const i of [1,2,0]){
+        await cases.nth(i).click();
+        assert.equal(await page.locator('.map .outcome').isVisible(),i===0);
+        assert.equal(await page.locator('.map .route button:visible').count(),i===1?2:3);
+      }
       const services=page.locator('.services details');
+      await page.locator('[data-service="3"]').click();
+      assert.ok(await services.nth(3).locator('p').isVisible());
       assert.equal(await services.count(),7);
       for(const service of (await services.all()).reverse()){
         await service.locator('summary').click();

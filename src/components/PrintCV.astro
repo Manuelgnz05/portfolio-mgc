@@ -1,0 +1,30 @@
+<style is:global>
+  @page {size:A4;margin:13mm 15mm}
+  @media print {
+    body:has(#inicio),body:has(#inicio) * {
+      background:none!important;color:#20291e!important;box-shadow:none!important;
+      animation:none!important;transition:none!important;transform:none!important;
+      font:10.5pt/1.35 Arial,sans-serif!important;letter-spacing:normal!important;
+      max-width:none!important;min-height:0!important;gap:0!important;
+      margin:0!important;padding:0!important;border:0!important
+    }
+    body:has(#inicio) :is(header,footer,.skip,.label,.actions,figure,.cv,.gallery,.action,.links,details,.tags img,.tags .arrow,.work,.about,.learning,#contacto,.cards a,#tfg a,[data-size],dialog),
+    body:has(#inicio) ::before,body:has(#inicio) ::after {display:none!important}
+    #content :is(.wrap,.hero,.cards,.formacion,.pair,.pair span,article,.timeline,.intro,.role,.paper-contact){display:block!important;width:auto!important}
+    #content h1 br {display:none}
+    #content h1,#content h1 em{font:23pt/1.15 Georgia,serif!important}
+    #content .role,#content .role span {font-weight:bold!important}
+    #content .paper-contact{margin:3pt 0!important}
+    #content h2{font:bold 12pt/1.2 Arial!important;color:#43582e!important;border-bottom:1px solid #90a382!important;margin:12pt 0 4pt!important}
+    #content h3,#content h3 *{font-weight:bold!important}
+    #content article{break-inside:avoid;margin-top:6pt!important}
+    #content article .date{float:right;color:#43582e!important}
+    #content .row {display:grid;grid-template-columns:26mm 1fr}
+    #content .tags,#content dl{display:flex!important;flex-wrap:wrap;gap:0 8pt!important;list-style:none}
+    #content dl div{gap:4pt!important}
+    #content dt{font-weight:bold!important}
+    #content .cards .tags{display:none!important}
+    #content #tfg .label{display:block!important;float:right}
+    #content a{text-decoration:none}
+  }
+</style>

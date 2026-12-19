@@ -20,9 +20,9 @@ const en = /\/en\/?$/.test(Astro.url.pathname);
       <details>
         <summary><Pair es="Cómo se procesaría una petición" en="How a request would be processed" /></summary>
         <Architecture nodes={[
-          ['Gateway','La puerta de enlace validaría la clave de acceso y comprobaría la suscripción.','The gateway would validate the API key and check the subscription.'],
-          [en?'Quota':'Cuota','El servicio de consumo comprobaría el límite del plan sin descontar dos veces la misma petición.','The usage service would check the plan limit without counting the same request twice.'],
-          ['API','La plataforma enviaría la petición a la API externa y devolvería la respuesta al desarrollador.','The platform would forward the request to the external API and return its response to the developer.']
+          ['Gateway','Comprueba la sesión y dirige la petición a Core.','Checks the session and routes the request to Core.'],
+          ['Core','Valida la clave y la suscripción antes de solicitar cuota.','Validates the key and subscription before requesting quota.'],
+          ['Pricing','Reserva cuota. Si queda saldo, Core consulta la API externa.','Reserves quota. If quota is available, Core calls the external API.']
         ]} />
       </details>
       <a class="road" href={import.meta.env.BASE_URL.replace(/\/$/,"")+(en?"/en/":"/")+"projects/tfg/"}><Pair es="Diagramas y hoja de ruta" en="Diagrams and roadmap"/> →</a>

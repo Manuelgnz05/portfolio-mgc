@@ -72,7 +72,7 @@ const canonical = new URL((en?'en/':'')+route,home);
             observer.unobserve(entry.target);
           }
         });
-        document.querySelectorAll('section:not(#inicio)').forEach(section => observer.observe(section));
+        document.querySelectorAll('main > section:not(#inicio):not(#experiencia), .about, .entry, .study, #idiomas').forEach(section => observer.observe(section));
         document.addEventListener('astro:before-swap',()=>observer.disconnect(),{once:true});
       }
       });
@@ -104,7 +104,17 @@ const canonical = new URL((en?'en/':'')+route,home);
 <style is:global>
   @media(prefers-reduced-motion:no-preference) {
     :root { view-transition-name:root }
-    ::view-transition-old(root),::view-transition-new(root) { animation-duration:.24s }
+    ::view-transition-old(root) { animation:mgc-out .16s ease-in both }
+    ::view-transition-new(root) { animation:mgc-in .26s ease-out both }
+    @keyframes mgc-in { from {opacity:0;transform:translateY(7px)} }
+    @keyframes mgc-out { to {opacity:0;transform:translateY(-4px)} }
+    .brand img {animation:signature .56s ease-out both}
+    @keyframes signature {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+    .entry:after,.study:after {content:'';position:absolute;left:-1px;top:.7rem;bottom:0;width:2px;background:var(--olive);transform-origin:top;opacity:.5}
+    @supports(animation-timeline:view()){
+      .entry:after,.study:after{animation:trace linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
+      @keyframes trace{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+    }
     body,header,section,.button,button { transition:background-color .22s,color .22s,border-color .22s }
   }
   [hidden] { display:none !important }

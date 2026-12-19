@@ -4,16 +4,20 @@ const home = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
 ---
 <Layout missing>
   <main id="content" class="wrap block">
-    <img src={home+'mgc.webp'} width="110" alt="MGC" />
-    <p class="label">Error 404</p>
+    <div class="mark" aria-label="Error 404">4<img src={home+'mgc.webp'} width="110" alt="0" />4</div>
     <h1>Página no encontrada</h1>
     <p lang="en">Page not found</p>
+    <nav><a href={home+'#proyectos'}>Ver proyectos →</a><a href={home+'en/#proyectos'} lang="en">Explore projects →</a></nav>
     <a class="button primary" href={home}>Volver al inicio</a>
     <a class="button" lang="en" href={home+'en/'}>Home in English</a>
   </main>
 </Layout>
 <style>
-  h1 { font-size:clamp(3rem,8vw,7rem) }
+  main {text-align:center;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .mark{display:flex;align-items:center;gap:.12em;font:clamp(6rem,18vw,12rem)/1 var(--serif);color:var(--olive);margin-bottom:2rem}
+  img{width:.9em;border-radius:50%;border:1px solid var(--rule);aspect-ratio:1;object-fit:contain;padding:.1em}
+  nav{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:1.5rem;color:var(--olive)}
+  h1 { font-size:clamp(2.2rem,6vw,5rem) }
   p { margin-block: 1.5rem }
   a { margin: .4rem .8rem 0 0 }
   :global([data-theme=dark]) img { filter:invert(1) }

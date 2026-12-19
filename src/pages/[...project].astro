@@ -2,6 +2,7 @@
 import PalcoleGallery from '../components/PalcoleGallery.astro';
 import Layout from '../layouts/Layout.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import ServiceMap from '../components/ServiceMap.astro';
 import Architecture from '../components/Architecture.astro';
 import data from '../data/proyectos.json';
 export function getStaticPaths() {
@@ -52,7 +53,13 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
     <p class="label">MGC / {tfg?t('TFG · En diseño','Final project · Design phase'):pal?t('Trabajo en equipo','Team project'):t('Proyecto personal','Personal project')}</p>
     <h1>{title}</h1>
     <p class="lead">{summary}</p>
+    <div class="share">
+      <button class="button" hidden>{t('Compartir proyecto','Share project')} ↗</button>
+      <span role="status"></span>
+      <input hidden readonly aria-label={t('Enlace al proyecto','Project link')}/>
+    </div>
     {tfg ? <>
+      <ServiceMap stores={stores} en={en}/>
       <h2>{t('Una base por servicio','One database per service')}</h2>
       <p>{t('Core y Usuarios usan dos instancias distintas de PostgreSQL, cada una con sus propias credenciales. Las referencias entre servicios son identificadores externos.','Core and Users use separate PostgreSQL instances with independent credentials. Services reference each other using external identifiers.')}</p>
       <div class="services">
@@ -60,14 +67,6 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
           <summary><b>{name}</b><code>{db}</code></summary>
           <p>{body}</p>
         </details>)}
-      </div>
-      <div class="diagram">
-        <h3>{t('Recorrido de una petición','Request flow')}</h3>
-        <Architecture nodes={[
-          ['Gateway','Comprueba el acceso y dirige la petición.','Checks access and routes the request.'],
-          ['Core','Valida la clave y la suscripción.','Validates the key and subscription.'],
-          ['Pricing','Reserva cuota de forma atómica antes de llamar a la API externa.','Reserves quota atomically before calling the external API.']
-        ]}/>
       </div>
       <h2>{t('De la petición a la respuesta','From request to response')}</h2>
       <ol class="sequence">
@@ -81,11 +80,22 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
       </ol>
     </> : <a class="preview" data-zoom href={shot}><img src={shot} alt={title} width="1200" height="730"/></a>}
     {pal && <>
+      <h2>{t('¿Cuándo se considera vendido un libro?','When is a textbook sold?')}</h2>
+      <p>{t('Dos estudiantes pueden interesarse por el mismo libro. Como el pago se hace en persona, marcarlo como vendido al pulsar «Comprar» daría por terminada una entrega que todavía no ha ocurrido.','Two students may want the same textbook. With cash paid in person, marking it as sold at checkout would record a handover that hasn’t happened yet.')}</p>
+      <p class="solution">{t('En PalCole se reserva primero. El artículo deja de estar disponible, ambas partes acuerdan la entrega por el buzón y el comprador confirma la recepción. Solo entonces puede valorar al vendedor.','PalCole reserves the item first. It becomes unavailable, both parties arrange the handover in the inbox and the buyer confirms receipt. Only then can they review the seller.')}</p>
       <aside>
         <h2>{t('Mi aportación','My contribution')}</h2>
         <p>{t('Implementé y probé la compra en Java con Spring Boot. En Astro trabajé en la pantalla donde el comprador revisa y confirma la reserva.','I implemented and tested purchases in Java with Spring Boot. In Astro I worked on the screen where buyers review and confirm a reservation.')}</p>
         <a href="https://github.com/Student-Pocket-Loop/palcole-backend/commit/14bfd0ca90dcf0448dc6e9176e3454e39aa2e1da">{t('Ver el cambio en GitHub','View my commit on GitHub')} ↗</a>
       </aside>
+      <div class="diagram">
+        <h3>{t('Cómo se reparte el trabajo','How the application fits together')}</h3>
+        <Architecture nodes={[
+          ['Astro + React','Astro presenta el mercado y el buzón. El equipo de administración gestiona la plataforma desde React.','Astro renders the marketplace and inbox. Administrators manage the platform in React.'],
+          ['Spring Boot','La API identifica al usuario mediante JWT y comprueba quién puede reservar o confirmar una entrega.','The API identifies users with JWT and checks who can reserve an item or confirm receipt.'],
+          ['MySQL','Los artículos, las transacciones y las reseñas se relacionan para conservar el historial de cada compra.','Items, transactions and reviews are linked to preserve each purchase history.']
+        ]}/>
+      </div>
       <PalcoleGallery en={en}/>
     </>}
     {slug==='portfolio' && <section id="metrics" data-url={base+'/metrics.json'}>
@@ -108,6 +118,29 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
 </Layout>
 <script>
   document.addEventListener('astro:page-load', async ()=>{
+    const button=document.querySelector<HTMLButtonElement>('.share button');
+    if(button){
+      button.hidden=false;
+      button.onclick=async()=>{
+        const status=document.querySelector('.share span')!;
+        const input=document.querySelector<HTMLInputElement>('.share input')!;
+        const en=document.documentElement.lang==='en';
+        const url=document.querySelector<HTMLLinkElement>('link[rel=canonical]')!.href;
+        input.hidden=true;
+        status.textContent='';
+        if(navigator.share){
+          try{await navigator.share({title:document.title,url});return}
+          catch(error){if(error instanceof Error && error.name==='AbortError')return}
+        }
+        try{
+          await navigator.clipboard.writeText(url);
+          status.textContent=en?'Link copied':'Enlace copiado';
+        }catch{
+          input.hidden=false;input.value=url;input.select();
+          status.textContent=en?'Copy this link':'Copia este enlace';
+        }
+      };
+    }
     const panel=document.querySelector<HTMLElement>('#metrics');
     if (!panel) return;
     try {
@@ -118,6 +151,10 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
   });
 </script>
 <style>
+  .share{display:flex;align-items:center;flex-wrap:wrap;gap:.8rem;margin-bottom:2rem}
+  .share button{background:var(--tint);color:var(--ink);border-color:var(--rule);cursor:pointer}
+  .share input{width:100%;padding:.7rem;font:1rem var(--mono)}
+  .solution{margin-top:1rem}
   .services { margin:1.75rem 0 }
   details { border-bottom:1px solid var(--rule) }
   summary { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; padding:1rem .25rem; cursor:pointer;list-style:none }

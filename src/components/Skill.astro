@@ -14,7 +14,7 @@ function icon(item: string) {
 ---
 <div class="row">
   <h3>{name}</h3>
-  <ul class="tags">{items.map(item => <li><img width="21" height="21" loading="lazy" src={icon(item)} alt="" />{links[item]?<a href={links[item]}>{item} ↗</a>:item}</li>)}</ul>
+  <ul class="tags">{items.map(item => <li><img width="21" height="21" loading="lazy" src={icon(item)} alt="" />{links[item]?<a href={links[item]}>{item}<span class="arrow" aria-hidden="true"> ↗</span></a>:item}</li>)}</ul>
 </div>
 <style>
   .tags li { display: flex; align-items: center; gap: .55rem; padding: .5rem .75rem }
