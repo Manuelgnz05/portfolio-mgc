@@ -4,7 +4,7 @@ import Layout from '../layouts/Layout.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import QuickNav from '../components/QuickNav.astro';
 import Pair from '../components/Pair.astro';
-import jobs from '../data/experiencia.json';
+import {name,label,email,jobs,school,year,languageSummary,stack} from '../data/profile.mjs';
 const en=/\/en\//.test(Astro.url.pathname);
 const t=(es:string,uk:string)=>en?uk:es;
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
@@ -27,26 +27,27 @@ const projects=[
       <img src={base+'/manuel-360.webp'} alt="" width="140" height="140"/>
       <div>
         <p class="label">{title}</p>
-        <h1>Manuel González Caballero</h1>
-        <p><Pair es="Desarrollador full stack · Sevilla" en="Full-stack developer · Seville"/></p>
+        <h1>{name}</h1>
+        <p><Pair {...label}/></p>
+        <p class="tech">{stack.join(" · ")}</p>
       </div>
     </div>
     <div class="actions">
       <a data-cv download data-astro-reload class="button primary" href={base+'/CV-'+(en?'EN':'ES')+'.pdf'}>{t('Descargar CV','Download CV')} ↓</a>
       <a class="button" href={home+'#contacto'}>{t('Contacto','Contact')} →</a>
-      <a href="mailto:manuelgonzalezcaballero05@gmail.com">manuelgonzalezcaballero05@gmail.com</a>
+      <a href={"mailto:"+email}>{email}</a>
     </div>
     <QRLinks/>
     <div class="grid">
       <section>
         <h2>{t('Experiencia','Experience')}</h2>
-        <h3>{jobs[0].company} · {jobs[0].date}</h3>
-        <p><Pair es="Durante un mes de prácticas desarrollé lógica de negocio en Java 8 y componentes en Angular. Trabajé con PostgreSQL y MongoDB." en="During a one-month internship, I developed business logic in Java 8, built Angular components and worked with PostgreSQL and MongoDB."/></p>
-        <h3><Pair es="Profesor particular · 2025–2026" en="Private tutor · 2025–2026"/></h3>
-        <p><Pair es="Impartí clases individuales de programación." en="I taught programming in one-to-one sessions."/></p>
+        {jobs.map(job=><>
+          <h3><Pair {...job.title}/> · {job.date}</h3>
+          <p><Pair {...job.summary}/></p>
+        </>)}
         <h2><Pair es="Formación e idiomas" en="Education and languages"/></h2>
-        <p><Pair es="2.º de DAW · Santa Joaquina de Vedruna" en="Web Application Development, year 2 · Santa Joaquina de Vedruna"/></p>
-        <p><Pair es="Español nativo · Inglés intermedio" en="Native Spanish · Intermediate English"/></p>
+        <p><Pair {...year}/> · {school}</p>
+        <p><Pair es={languageSummary.es} en={languageSummary.en}/></p>
       </section>
       <section>
         <h2>{t('Proyectos','Projects')}</h2>
@@ -67,6 +68,7 @@ const projects=[
   .profile{margin:2.5rem 0 1.5rem}
   img{border-radius:50%;width:clamp(76px,11vw,132px);height:auto}
   h1{font-size:clamp(2rem,4.6vw,4rem);margin-bottom:.55rem}
+  .tech{color:var(--olive);font-weight:600;margin-top:.35rem}
   .label{margin-bottom:.4rem}
   .actions{flex-wrap:wrap;margin-bottom:2rem;overflow-wrap:anywhere}
   .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem;padding-bottom:3rem}

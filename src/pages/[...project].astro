@@ -69,10 +69,22 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
       <section class="milestones">
         <h2>{t('Evolución del TFG','Project milestones')}</h2>
         <ol>
-          <li><b>{t('Publicado','Published')}</b><a href="https://github.com/Manuelgnz05/documentos-TFG/blob/main/Propuesta%20de%20TFG.pdf">{t('Propuesta y alcance','Proposal and scope')} ↗</a></li>
-          <li><b>{t('En diseño','In design')}</b><a href="https://github.com/Manuelgnz05/documentos-TFG/blob/main/TFG_Diagramas.pdf">{t('Diagramas de arquitectura','Architecture diagrams')} ↗</a></li>
-          <li><b>{t('Previsto','Planned')}</b>{t('Integración de catálogo, claves y cuotas','Catalogue, keys and quota integration')}</li>
-          <li><b>{t('Previsto','Planned')}</b>{t('Pruebas de consumo y aislamiento','Usage and isolation testing')}</li>
+          <li data-stage="done"><b>{t('Publicado','Published')}</b><div>
+            <a href="https://github.com/Manuelgnz05/documentos-TFG/blob/main/Propuesta%20de%20TFG.pdf">{t('Propuesta y alcance','Proposal and scope')} ↗</a>
+            <p>{t('Definí quién usaría el catálogo y cómo elegiría una API y un plan de consumo.','I defined who would use the catalogue and how they would choose an API and a usage plan.')}</p>
+          </div></li>
+          <li data-stage="done"><b>{t('Documentado','Documented')}</b><div>
+            <a href="https://github.com/Manuelgnz05/documentos-TFG/blob/main/TFG_Diagramas.pdf">{t('Diagramas de arquitectura','Architecture diagrams')} ↗</a>
+            <p>{t('Separé las responsabilidades de siete servicios y asigné a cada uno su propio almacén de datos.','I mapped out seven services, each with its own responsibilities and data store.')}</p>
+          </div></li>
+          <li data-stage="design" aria-current="step"><b>{t('En diseño','In design')}</b><div>
+            <strong>{t('Claves y límites de uso','API keys and usage limits')}</strong>
+            <p>{t('He trazado tres recorridos para una petición según la validez de la clave y la cuota disponible. Puedes compararlos en el diagrama.','I mapped three request paths based on key validity and remaining quota. Compare them in the diagram below.')}</p>
+          </div></li>
+          <li data-stage="planned"><b>{t('Previsto','Planned')}</b><div>
+            <strong>{t('Primera integración','First integration')}</strong>
+            <p>{t('Conectar el catálogo, las claves y los planes. Después, probar peticiones simultáneas y comprobar el aislamiento de datos.','Connect the catalogue, keys and plans. Then test concurrent requests and verify data isolation.')}</p>
+          </div></li>
         </ol>
       </section>
       <ServiceMap stores={stores} en={en}/>
@@ -101,7 +113,10 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
       <p class="solution">{t('En PalCole se reserva primero. El artículo deja de estar disponible, ambas partes acuerdan la entrega por el buzón y el comprador confirma la recepción. Solo entonces puede valorar al vendedor.','PalCole reserves the item first. It becomes unavailable, both parties arrange the handover in the inbox and the buyer confirms receipt. Only then can they review the seller.')}</p>
       <aside>
         <h2>{t('Mi aportación','My contribution')}</h2>
-        <p>{t('Implementé y probé la compra en Java con Spring Boot. En Astro trabajé en la pantalla donde el comprador revisa y confirma la reserva.','I implemented and tested purchases in Java with Spring Boot. In Astro I worked on the screen where buyers review and confirm a reservation.')}</p>
+        <p>{t('Implementé y probé la compra en Java con Spring Boot. En Astro colaboré en la pantalla de confirmación de la reserva.','I implemented and tested checkout in Java with Spring Boot. In Astro I helped build the reservation confirmation screen.')}</p>
+        <p><strong>{t('El caso que probé','The case I tested')}</strong> · {t('Dos compradores abren el mismo libro. El primero lo reserva mientras el segundo sigue en la pantalla de compra. ¿Qué ocurre si el segundo confirma?','Two buyers open the same listing. The first reserves the book while the second is still at checkout. What happens when the second confirms?')}</p>
+        <p>{t('La API vuelve a comprobar el estado del artículo bajo bloqueo. Si ya está reservado, devuelve un conflicto. La prueba comprueba que la segunda petición no guarda ningún cambio.','The API locks the item and checks its status again. If it is already reserved, the request fails with a conflict. The test verifies that the second request saves no changes.')}</p>
+        <a href="#backend">{t('Ver el bloqueo y la prueba con JUnit','See the locking logic and JUnit test')} ↓</a>
         <a href="https://github.com/Student-Pocket-Loop/palcole-backend/commit/14bfd0ca90dcf0448dc6e9176e3454e39aa2e1da">{t('Ver el cambio en GitHub','View my commit on GitHub')} ↗</a>
       </aside>
       <PalcoleMap/>
@@ -164,8 +179,10 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
   .milestones ol{padding:0;list-style:none;border-left:1px solid var(--rule)}
   .milestones li{padding:.75rem 1rem;display:grid;grid-template-columns:9rem 1fr;position:relative}
   .milestones li:before{content:'';position:absolute;left:-.38rem;top:1.15rem;width:.62rem;height:.62rem;border:1px solid var(--olive);border-radius:50%;background:var(--paper)}
-  .milestones li:first-child:before{background:var(--olive)}
-  .milestones li:nth-child(2):before{box-shadow:0 0 0 5px var(--tint)}
+  .milestones li p{margin:.35rem 0 0;font-size:1rem}
+  .milestones li a{font-weight:600;color:var(--olive)}
+  .milestones li[data-stage="done"]:before{background:var(--olive)}
+  .milestones li[aria-current]:before{box-shadow:0 0 0 5px var(--tint)}
   .milestones b{font:.92rem/1.6 var(--mono);color:var(--olive)}
   @media(max-width:540px){.milestones li{grid-template-columns:1fr}header.wrap{gap:.7rem}}
   .share{display:flex;align-items:center;flex-wrap:wrap;gap:.8rem;margin-bottom:2rem}

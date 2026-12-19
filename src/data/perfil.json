@@ -1,0 +1,108 @@
+{
+  "first": "Manuel González",
+  "last": "Caballero",
+  "email": "manuelgonzalezcaballero05@gmail.com",
+  "role": {
+    "es": "Desarrollador full stack",
+    "en": "Full-stack developer"
+  },
+  "city": {
+    "es": "Sevilla",
+    "en": "Seville"
+  },
+  "stack": [
+    "Java",
+    "Spring Boot",
+    "Angular"
+  ],
+  "jobs": [
+    {
+      "id": "internship",
+      "company": "NTT DATA",
+      "date": "2026",
+      "placement": {
+        "es": "Prácticas de un mes",
+        "en": "One-month internship"
+      },
+      "description": {
+        "es": "Trabajé con PostgreSQL, SQL avanzado, restricciones y sentencias DDL y DML. También utilicé MongoDB y herramientas de IA generativa.",
+        "en": "I worked with PostgreSQL, advanced SQL, constraints, DDL and DML, and used MongoDB and generative AI tools."
+      },
+      "summary": {
+        "es": "Desarrollé lógica de negocio en Java 8 y componentes en Angular.",
+        "en": "I developed business logic in Java 8 and built Angular components."
+      }
+    },
+    {
+      "id": "tutor",
+      "title": {
+        "es": "Profesor particular de programación",
+        "en": "Private programming tutor"
+      },
+      "date": "2025 – 2026",
+      "description": {
+        "es": "Guiaba a cada alumno paso a paso para que pudiera razonar la solución de los ejercicios y explicar por qué funcionaba.",
+        "en": "I helped students break exercises into steps and explain why their solutions worked."
+      },
+      "summary": {
+        "es": "Impartí clases individuales de programación.",
+        "en": "I taught programming one-to-one."
+      }
+    }
+  ],
+  "year": {
+    "es": "2.º de DAW",
+    "en": "Web Application Development, year 2"
+  },
+  "studies": [
+    {
+      "es": {
+        "title": "Desarrollo de Aplicaciones Web",
+        "center": "Grado Superior",
+        "date": "2025 – Actualidad"
+      },
+      "en": {
+        "title": "Web Application Development",
+        "center": "Higher vocational diploma",
+        "date": "2025 – Present"
+      }
+    },
+    {
+      "es": {
+        "title": "Bachillerato Tecnológico",
+        "date": "2021 – 2023"
+      },
+      "en": {
+        "title": "Technology Baccalaureate",
+        "date": "2021 – 2023"
+      }
+    }
+  ],
+  "languages": [
+    {
+      "es": {
+        "language": "Español",
+        "level": "Nativo"
+      },
+      "en": {
+        "language": "Spanish",
+        "level": "Native"
+      }
+    },
+    {
+      "es": {
+        "language": "Inglés",
+        "level": "Intermedio"
+      },
+      "en": {
+        "language": "English",
+        "level": "Intermediate"
+      }
+    }
+  ],
+  "cv": {
+    "es": "9838c019b1e1f2bb1578de895b3aa8d03bc357d6",
+    "en": "17b4bda84ff2c96911cb9994ce3b8f83a29e8891"
+  },
+  "school": "Santa Joaquina de Vedruna"
+}

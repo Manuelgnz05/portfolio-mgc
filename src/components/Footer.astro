@@ -1,11 +1,12 @@
 ---
+import {name} from '../data/profile.mjs';
 import QRLinks from './QRLinks.astro';
 import SocialPreview from './SocialPreview.astro';
 ---
 <footer class="wrap">
   <QRLinks/>
   <SocialPreview/>
-  <span>© {new Date().getFullYear()} Manuel González Caballero</span>
+  <span>© {new Date().getFullYear()} {name}</span>
   <a href="#inicio">{/\/en\/?$/.test(Astro.url.pathname)?'Back to top':'Volver arriba'} ↑</a>
 </footer>
 <style>

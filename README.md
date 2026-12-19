@@ -47,6 +47,7 @@ npm run preview
 - `src/pages/index.astro` define el orden de las secciones.
 - `src/layouts/Layout.astro` contiene los metadatos, la paleta MGC, la tipografía y los estilos compartidos.
 - `src/components/` agrupa los componentes de cada sección y sus elementos individuales.
+- `src/data/perfil.json` centraliza identidad, contacto, formación, idiomas, tecnologías principales, experiencia y referencias de los PDF. `src/data/profile.mjs` prepara los textos compartidos de portada, metadatos y selección.
 - `src/data/` contiene los archivos JSON. La sección de certificaciones se oculta cuando su lista está vacía.
 - `public/` contiene el monograma, la fotografía y los recursos estáticos.
 
@@ -58,7 +59,7 @@ La ruta `/en/` comparte la página y los componentes de la versión española. P
 
 ## Despliegue
 
-GitHub Actions publica en cada push a `main`, al ejecutar el flujo manualmente y con una ejecución diaria programada a las 04:27 UTC. La ruta base es `/portfolio-mgc`. En cada compilación, `media.mjs` obtiene los dos CV públicos y comprueba su formato antes de generar la web. Descarga y vista previa comparten la misma copia. Para las dos versiones que describían las prácticas en presente, la compilación comprueba la huella del archivo original y publica la copia corregida de `cv/`. Las versiones nuevas del perfil se sincronizan automáticamente. Si los PDF fallan, se conserva la publicación anterior.
+GitHub Actions publica en cada push a `main`, al ejecutar el flujo manualmente y con una ejecución diaria programada a las 04:27 UTC. La ruta base es `/portfolio-mgc`. La descarga y la vista previa usan los PDF revisados de `cv/`. El despliegue no descarga currículums del perfil de GitHub. Para sustituir un CV, verifica el idioma, la duración de las prácticas y los datos de contacto. Actualiza el identificador correspondiente en `src/data/perfil.json` con `git hash-object cv/CV-ES.pdf` o `git hash-object cv/CV-EN.pdf`. Una discrepancia detiene la publicación.
 
 `sync.mjs` consulta únicamente los últimos cambios públicos de PalCole (Astro, React y backend), Portfolio MGC y la documentación del TFG. Genera las fechas y enlaces a los commits en un archivo temporal. Si una consulta falla, la ficha conserva su contenido editorial y omite la fecha. Las fases del TFG se revisan manualmente para evitar confundir un cambio de documentación con una función terminada.
 
@@ -94,7 +95,7 @@ Cada idioma incluye páginas de PalCole, Portfolio MGC y el TFG en `projects/{pa
 
 La ficha de PalCole incluye ocho capturas estáticas (cuatro de escritorio y cuatro de móvil) de las aplicaciones originales en `public/palcole/`. Se tomaron con datos de prueba y con el modo de desarrollo del panel de administración. La galería admite miniaturas, teclado y gestos táctiles. Las imágenes de producto se generaron con IA. Al renovarlas, conserva los nombres de archivo y comprueba que las imágenes no contengan datos personales.
 
-Ejecuta `npm run dev -- --background` o `npm run build` con conexión a Internet. El paso previo genera fotos adaptadas y portadas sociales con Sharp y descarga los dos CV públicos del perfil. GitHub Actions añade las capturas y las métricas de Lighthouse. La versión para imprimir se genera desde la portada en el idioma seleccionado. Las pruebas verifican que cabe en un A4, comprueban los tres escenarios de consumo del TFG y validan el enlace para compartir cada proyecto. Las pruebas bloquean el despliegue ante enlaces internos rotos y avisan de respuestas externas que requieren revisión.
+Ejecuta `npm run dev -- --background` o `npm run build` con conexión a Internet. El paso previo genera fotos adaptadas y portadas sociales con Sharp y comprueba los dos CV locales. GitHub Actions añade las capturas y las métricas de Lighthouse. La versión para imprimir se genera desde la portada en el idioma seleccionado. Las pruebas verifican que cabe en un A4, comprueban los tres escenarios de consumo del TFG y validan el enlace para compartir cada proyecto. Las pruebas bloquean el despliegue ante enlaces internos rotos y avisan de respuestas externas que requieren revisión.
 
 ## Perfil para selección y navegación
 

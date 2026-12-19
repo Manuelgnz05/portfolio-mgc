@@ -1,6 +1,7 @@
 import qr from 'qrcode-generator';
 import sharp from 'sharp';
 import {createHash} from 'node:crypto';
+import profile from './src/data/perfil.json' with {type:'json'};
 import {readFile,writeFile} from 'node:fs/promises';
 
 // Match the portrait crop in the original hero at each display density.
@@ -25,18 +26,15 @@ for (const width of [400,720]) {
 }
 for (const lang of ['es','en']) {
   const name='CV-'+lang.toUpperCase()+'.pdf';
-  const response=await fetch('https://raw.githubusercontent.com/Manuelgnz05/Manuelgnz05/main/'+name,{signal:AbortSignal.timeout(20000)});
-  const bytes=Buffer.from(await response.arrayBuffer());
-  if (!response.ok || bytes.subarray(0,5).toString()!=='%PDF-') throw Error('Invalid public CV: '+name);
-  // Only override the two known outdated originals. Future revisions still sync.
-  const outdated={
-    es:'56b7b20c26e8cdc05cfe95ba6cc8fdd98e12e3e8f93cfca1a35a4f94af36dffb',
-    en:'861566e44ee21742858ab8f471a53c042708c27061fce3537814f9e0a20d3a2a'
-  };
-  const old=createHash('sha256').update(bytes).digest('hex')===outdated[lang];
-  await writeFile('public/'+name,old?await readFile('cv/'+name):bytes);
+  // Publish only the reviewed file for this language. Match its Git blob ID
+  // so a routine build cannot silently substitute an old or swapped CV.
+  const bytes=await readFile('cv/'+name);
+  const blob=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  if (bytes.subarray(0,5).toString()!=='%PDF-' || blob!==profile.cv[lang])
+    throw Error('Review '+name+' and update its Git blob ID in src/data/perfil.json');
+  await writeFile('public/'+name,bytes);
   const titles={
-    mgc:['Manuel González','Caballero'],
+    mgc:[profile.first,profile.last],
     palcole:['PalCole',lang==='es'?'Material escolar':'School marketplace'],
     portfolio:['Portfolio MGC','Astro + TypeScript'],
     tfg:lang==='es'?['APIs por suscripción','Diseño de servicios']:['API subscriptions','Service design']

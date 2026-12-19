@@ -1,4 +1,5 @@
 ---
+import {name,role,intro} from '../data/profile.mjs';
 import Viewer from '../components/Viewer.astro';
 import { ClientRouter } from "astro:transitions";
 const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
@@ -6,10 +7,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const analytics = import.meta.env.PUBLIC_GOATCOUNTER_SITE;
 const { missing = false, project, summary, slug, recruiter } = Astro.props;
 const home = new URL(base+'/', Astro.site);
-const title = project ? project + ' · Manuel González Caballero' : missing ? '404 · MGC' : 'Manuel González Caballero · '+(en?'Full-stack developer':'Desarrollador full stack')+' | Java · Spring Boot';
-const description = summary ?? (en
-  ? 'Full-stack developer in Seville. Explore my Java and Spring Boot projects, one-month internship at NTT DATA and contribution to PalCole.'
-  : 'Desarrollador full stack en Sevilla. Conoce mis proyectos con Java y Spring Boot, mi mes de prácticas en NTT DATA y mi aportación a PalCole.');
+const title = project ? project + ' · '+name : missing ? '404 · MGC' : name+' · '+(en?role.en:role.es)+' | Java · Spring Boot';
+const description = summary ?? (en?intro.en:intro.es);
 const route = recruiter ? 'recruiter/' : slug ? 'projects/'+slug+'/' : '';
 const image = new URL('share-'+(slug || 'mgc')+'-'+(en?'en':'es')+'.jpg',home);
 const canonical = new URL((en?'en/':'')+route,home);
@@ -49,13 +48,13 @@ const canonical = new URL((en?'en/':'')+route,home);
       <meta property="og:image:type" content="image/jpeg" />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:site_name" content="MGC · Manuel González Caballero" />
+      <meta property="og:site_name" content={'MGC · '+name} />
       <meta name="twitter:image" content={image.href} />
       <meta property="og:image:alt" content={title} />
       <meta name="twitter:card" content="summary_large_image" />
       <script type="application/ld+json" set:html={JSON.stringify({
-        '@context':'https://schema.org','@type':'Person',name:'Manuel González Caballero',
-        jobTitle:en?'Full-stack developer':'Desarrollador full stack',url:home.href,
+        '@context':'https://schema.org','@type':'Person',name,
+        jobTitle:en?role.en:role.es,url:home.href,
         image:new URL('manuel.webp',home).href, sameAs:['https://github.com/Manuelgnz05','https://www.linkedin.com/in/manuel-gonz%C3%A1lez-caballero/']
       })} />
     </>}

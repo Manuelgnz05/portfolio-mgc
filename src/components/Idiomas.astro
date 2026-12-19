@@ -1,8 +1,8 @@
 ---
-import languages from '../data/idiomas.json';
+import {languages} from '../data/profile.mjs';
 import Idioma from './Idioma.astro';
 const en = /\/en\/?$/.test(Astro.url.pathname);
-const rows = en ? [{language:'Spanish',level:'Native'}, {language:'English',level:'Intermediate'}] : languages;
+const rows = languages.map(row=>en?row.en:row.es);
 ---
 <section class="block" id="idiomas">
   <p class="label">05 / {en?'Communication':'Comunicación'}</p>

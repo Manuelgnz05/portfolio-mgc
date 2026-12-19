@@ -1,8 +1,33 @@
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { mkdir, copyFile } from 'node:fs/promises';
+import { mkdir, copyFile, readFile } from 'node:fs/promises';
 
+const profile=JSON.parse(await readFile('src/data/perfil.json','utf8'));
+async function checkProfile(home,recruit,lang){
+  const internship=profile.jobs.find(job=>job.id==='internship');
+  const duration=lang==='es'?'Prácticas de un mes':'One-month internship';
+  assert.equal(internship.company,'NTT DATA');
+  assert.equal(internship.placement[lang],duration);
+  assert.equal(internship.date,'2026');
+  const intro=await home.locator('#inicio .intro').textContent();
+  assert.match(intro,lang==='es'?/completé un mes de prácticas en NTT DATA/:/completed a one-month internship at NTT DATA/);
+  assert.equal(await home.locator('meta[name=description]').getAttribute('content'),intro.trim());
+  for(const view of [home,recruit]){
+    const body=await view.locator('main').textContent();
+    assert.ok(body.includes('NTT DATA · '+duration));
+    assert.ok(body.includes(profile.school));
+    assert.doesNotMatch(body,/trabajo (?:actualmente )?en NTT DATA|(?:work|working) at NTT DATA/i);
+    assert.ok(await view.locator('main a[href="mailto:'+profile.email+'"]').count());
+    for(const job of profile.jobs){
+      assert.ok(body.includes(job.date) && body.includes(job.summary[lang]),job.id+' '+lang);
+    }
+    const href=await view.locator('main [data-cv]').first().getAttribute('href');
+    const pdf=await view.request.get(new URL(href,view.url()).href);
+    assert.equal(pdf.status(),200);
+    assert.ok((await pdf.body()).equals(await readFile('cv/CV-'+lang.toUpperCase()+'.pdf')));
+  }
+}
 const base=process.env.MGC_SITE_URL?'/':'/portfolio-mgc/';
 const root='http://127.0.0.1:8765'+base;
 const publicRoot=process.env.MGC_SITE_URL?new URL('/',process.env.MGC_SITE_URL).href:'https://manuelgnz05.github.io/portfolio-mgc/';
@@ -77,6 +102,7 @@ try {
     assert.equal(await recruit.locator('[data-cv]').getAttribute('href'),base+'CV-'+lang.toUpperCase()+'.pdf');
     assert.equal(await recruit.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     assert.equal(await recruit.locator('link[rel=canonical]').getAttribute('href'),publicRoot+path+'recruiter/');
+    await checkProfile(page,recruit,lang);
     await recruit.close();
     assert.equal(await page.locator('.evidence article a').count(),3);
     await page.locator('.qr summary').click();
@@ -131,6 +157,10 @@ try {
     await form.locator('button').click();
     await page.waitForFunction(()=>document.querySelector('#message textarea').value==='');
     assert.equal(attempt,2);
+    assert.ok(await page.locator('[data-preview]').isHidden());
+    await page.locator('.cv-options summary').click();
+    assert.ok(await page.locator('.cv-options .print').isVisible());
+    assert.equal(await page.locator('[data-preview]').getAttribute('data-preview'),await page.locator('#inicio [data-cv]').getAttribute('href'));
     await page.locator('[data-preview]').click();
     assert.ok(await page.locator('#viewer iframe').isVisible());
     await page.keyboard.press('Escape');
@@ -247,6 +277,8 @@ try {
       }
     }
     if(slug==='projects/tfg/'){
+      assert.deepEqual(await page.locator('.milestones li').evaluateAll(rows=>rows.map(row=>row.dataset.stage)),['done','done','design','planned']);
+      assert.equal(await page.locator('.milestones [aria-current="step"]').getAttribute('data-stage'),'design');
       const cases=page.locator('.map .options button');
       for(const i of [1,2,0]){
         await cases.nth(i).click();

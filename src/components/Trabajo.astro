@@ -1,11 +1,11 @@
 ---
 import Pair from './Pair.astro';
-const {date,company,placement,description,english,featured} = Astro.props;
+const {date,title,description,featured} = Astro.props;
 ---
 <article class:list={['entry',{featured}]}>
   <span class="date">{date}</span>
-  <h3><Pair es={placement?company+' · '+placement:company} en={english[0]} /></h3>
-  <p><Pair es={description} en={english[1]} /></p>
+  <h3><Pair {...title}/></h3>
+  <p><Pair {...description}/></p>
   {featured && <div class="work">
     {[
       ['Lógica de negocio','Business logic','Java 8','M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18'],
