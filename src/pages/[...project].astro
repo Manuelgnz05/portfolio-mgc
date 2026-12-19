@@ -1,4 +1,5 @@
 ---
+import PalcoleGallery from '../components/PalcoleGallery.astro';
 import Layout from '../layouts/Layout.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import Architecture from '../components/Architecture.astro';
@@ -18,7 +19,7 @@ const summary = pal?t('Cómo dos estudiantes diseñamos un mercado de material e
   tfg?t('Estoy diseñando una plataforma para comparar APIs de distintos proveedores, contratar un plan y consultar el consumo.','I’m designing a platform to compare APIs from different providers, subscribe to a plan and monitor usage.'):
   t('Cómo construí una web bilingüe que mantiene la composición al cambiar de idioma y se comprueba antes de cada publicación.','How I built a bilingual website that keeps its layout across languages and runs checks before every release.');
 const steps = pal ? [
-  [t('Reserva','Reservation'),t('Implementé la compra en Spring Boot y trabajé en la confirmación en Astro. El comprador revisa el precio y propone un lugar y una fecha por chat. El pago se hace en mano.','I implemented the purchase flow in Spring Boot and worked on the Astro checkout. The buyer checks the price and suggests a meeting time and place in chat. Payment is in cash.')],
+  [t('Reserva','Reservation'),t('El comprador revisa el precio y propone un lugar y una fecha por chat. El pago se hace en mano.','The buyer checks the price and suggests a meeting time and place in chat. Payment is in cash.')],
   [t('Entrega','Handover'),t('La reserva impide que otra persona compre el artículo. Cuando el comprador confirma que lo ha recibido, se completa la operación y se habilita la valoración.','The reservation prevents another buyer from purchasing the item. When the buyer confirms receipt, the transaction is completed and reviews become available.')],
   [t('Aprendizaje','Lesson'),t('Probé el orden de las acciones además del resultado. Ocultar un botón no basta para proteger una operación en la API.','I tested the order of actions as well as the outcome. Hiding a button cannot enforce a rule in the API.')]
 ] : tfg ? [
@@ -30,7 +31,15 @@ const steps = pal ? [
   [t('Pruebas visuales','Visual testing'),t('Playwright compara seis anchos entre 360 y 1440 píxeles. Si la posición o el tamaño de las secciones difieren más de dos píxeles, se detiene el despliegue.','Playwright compares six widths from 360 to 1440 pixels. Deployment stops if section positions or dimensions differ by more than two pixels.')],
   [t('Aprendizaje','Lesson'),t('Separar los datos del diseño me permite actualizar un proyecto sin duplicar la página. Las pruebas detectan enlaces internos rotos y cambios de navegación.','Separating content from layout lets me update a project without duplicating a page. Tests catch broken internal links and navigation changes.')]
 ];
-const stores = [['Core','PostgreSQL · core'],[t('Usuarios','Users'),'PostgreSQL · usuarios'],['Pricing','MySQL'],[t('Facturador','Billing'),'MongoDB'],['Chat','Cassandra'],[t('Auditoría','Audit'),'Elasticsearch'],['Gateway','Redis']];
+const stores = [
+  ['Core','PostgreSQL · core',t('Valida las claves de API y comprueba la suscripción antes de consultar al proveedor.','Validates API keys and checks subscriptions before calling the provider.')],
+  [t('Usuarios','Users'),'PostgreSQL · usuarios',t('Gestiona las cuentas, el acceso con Google y la autenticación en dos pasos. Core solo necesita el identificador de usuario.','Manages accounts, Google sign-in and two-factor authentication. Core only needs the user ID.')],
+  ['Pricing','MySQL',t('Define los planes y reserva cuota para que dos peticiones simultáneas no consuman la última unidad.','Defines plans and reserves quota so two concurrent requests cannot both use the last unit.')],
+  [t('Facturación','Billing'),'MongoDB',t('Conserva las facturas y el estado de cada cobro sin acceder a las tablas de planes.','Keeps invoices and payment status without accessing the plan tables.')],
+  ['Chat','Cassandra',t('Guarda los mensajes por conversación para recuperar el historial en orden.','Stores messages by conversation to retrieve the history in order.')],
+  [t('Auditoría','Audit'),'Elasticsearch',t('Indexa eventos de consumo recibidos por Kafka para consultar el resultado de cada petición.','Indexes usage events from Kafka to trace the outcome of each request.')],
+  ['Gateway','Redis',t('Consulta la sesión y dirige la petición a Core, donde se valida la clave de API.','Checks session data and routes requests to Core for API key validation.')]
+];
 const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
 ---
 <Layout project={title} summary={summary} slug={slug}>
@@ -46,7 +55,12 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
     {tfg ? <>
       <h2>{t('Una base por servicio','One database per service')}</h2>
       <p>{t('Core y Usuarios usan dos instancias distintas de PostgreSQL, cada una con sus propias credenciales. Las referencias entre servicios son identificadores externos.','Core and Users use separate PostgreSQL instances with independent credentials. Services reference each other using external identifiers.')}</p>
-      <dl>{stores.map(([name,db])=><div><dt>{name}</dt><dd>{db}</dd></div>)}</dl>
+      <div class="services">
+        {stores.map(([name,db,body],i)=><details name="store" open={i===0}>
+          <summary><b>{name}</b><code>{db}</code></summary>
+          <p>{body}</p>
+        </details>)}
+      </div>
       <div class="diagram">
         <h3>{t('Recorrido de una petición','Request flow')}</h3>
         <Architecture nodes={[
@@ -66,6 +80,14 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
         ].map(([label,body])=><li><b>{label}</b><p>{body}</p></li>)}
       </ol>
     </> : <a class="preview" data-zoom href={shot}><img src={shot} alt={title} width="1200" height="730"/></a>}
+    {pal && <>
+      <aside>
+        <h2>{t('Mi aportación','My contribution')}</h2>
+        <p>{t('Implementé y probé la compra en Java con Spring Boot. En Astro trabajé en la pantalla donde el comprador revisa y confirma la reserva.','I implemented and tested purchases in Java with Spring Boot. In Astro I worked on the screen where buyers review and confirm a reservation.')}</p>
+        <a href="https://github.com/Student-Pocket-Loop/palcole-backend/commit/14bfd0ca90dcf0448dc6e9176e3454e39aa2e1da">{t('Ver el cambio en GitHub','View my commit on GitHub')} ↗</a>
+      </aside>
+      <PalcoleGallery en={en}/>
+    </>}
     {slug==='portfolio' && <section id="metrics" data-url={base+'/metrics.json'}>
       <h2>Lighthouse</h2>
       <p>{t('Portada en español · Medición de laboratorio en GitHub Actions.','English homepage · Lab measurement in GitHub Actions.')}</p>
@@ -74,6 +96,10 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
     </section>}
     <h2>{tfg?t('Hoja de ruta','Roadmap'):t('Decisiones técnicas','Technical decisions')}</h2>
     {steps.map(([name,body],i)=><article><h3><span>0{i+1}</span> {name}</h3><p>{body}</p></article>)}
+    <a class="next" href={home+'projects/'+(pal?'portfolio':tfg?'palcole':'tfg')+'/'}>
+      <span>{t('Siguiente proyecto','Next project')}</span>
+      <b>{pal?'Portfolio MGC':tfg?'PalCole':t('Catálogo de APIs','API marketplace')} →</b>
+    </a>
     <footer>
       {tfg?<a href="https://github.com/Manuelgnz05/documentos-TFG">{t('Propuesta','Proposal')} ↗</a>:data[pal?0:1].links.map((link,i)=><a href={link.url}>{en?(pal?['Backend','Web','Admin'][i]:'Source code'):link.label} ↗</a>)}
       <a href={home+'#contacto'}>{t('Contacto','Contact')} →</a>
@@ -92,6 +118,22 @@ const shot=base+(pal?'/palcole.webp':'/portfolio-'+(en?'en':'es')+'.png');
   });
 </script>
 <style>
+  .services { margin:1.75rem 0 }
+  details { border-bottom:1px solid var(--rule) }
+  summary { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; padding:1rem .25rem; cursor:pointer;list-style:none }
+  summary::-webkit-details-marker { display:none }
+  summary:after { content:'+';margin-left:auto;font:1.25rem var(--mono) }
+  details[open] summary:after { content:'−' }
+  details[open] b,code,aside a { color:var(--olive) }
+  code { font:.86rem var(--mono) }
+  details p { padding:0 .25rem 1.4rem;max-width:65ch }
+  aside,.next { display:grid;gap:.8rem;margin:2rem 0;background:var(--tint);padding:clamp(1.3rem,4vw,2.4rem);border-radius:1rem }
+  aside h2 { margin:0;font-size:2rem }
+  aside a { font-weight:600;justify-self:start }
+  .next b { font:clamp(1.6rem,4vw,2.4rem) var(--serif) }
+  @media(min-width:1500px){main.wrap { max-width:1040px }.lead {max-width:64ch} }
+  @media(max-width:520px){summary b {width:100%} header a,footer a {padding-block:.65rem}}
+  @media(prefers-reduced-motion:no-preference){.next b{transition:transform .2s}.next:hover b{transform:translateX(.35rem)}}
   header,footer { display:flex; gap:1.4rem; align-items:center; padding:1.4rem 0; border-bottom:1px solid var(--rule) }
   .lang { margin-left:auto }
   main { max-width:900px; padding-block:clamp(3rem,7vw,6rem) }

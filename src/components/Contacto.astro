@@ -1,7 +1,10 @@
 ---
 const en = /\/en(?:\/|$)/.test(Astro.url.pathname);
 import Pair from './Pair.astro';
-const endpoint = import.meta.env.PUBLIC_CONTACT_URL;
+const endpoint = import.meta.env.PUBLIC_CONTACT_URL?.trim();
+if (endpoint && !/^https:\/\/formspree\.io\/f\/[a-z0-9]+\/?$/i.test(endpoint)) {
+  throw Error('Invalid PUBLIC_CONTACT_URL. Use the HTTPS Formspree endpoint.');
+}
 const email = 'manuelgonzalezcaballero05@gmail.com';
 ---
 <section class="block" id="contacto">
@@ -61,9 +64,10 @@ const email = 'manuelgonzalezcaballero05@gmail.com';
         window.location.href = href;
         return;
       }
+      result.textContent = en?'Sending…':'Enviando…';
       submit.disabled = true;
       try {
-        const response = await fetch(endpoint,{method:'POST',body:data,headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
+        const response = await fetch(endpoint,{method:'POST',body:data,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
         if (!response.ok) throw new Error();
         form.reset();
         result.textContent = en?'Message sent. Thank you!':'Mensaje enviado. ¡Gracias!';

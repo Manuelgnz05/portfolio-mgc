@@ -112,6 +112,27 @@ try {
     assert.ok(response.ok());
     assert.equal(await page.locator('#try-palcole, #palcole, [src*="/demo-"]').count(),0);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,path+slug);
+    if(slug==='projects/palcole/'){
+      const shots=page.locator('.shots [data-zoom]');
+      assert.equal(await shots.count(),4);
+      for(const shot of await shots.all()){
+        await shot.click();
+        const img=page.locator('#viewer[open] img');
+        await img.evaluate(el=>el.decode());
+        assert.equal(await img.getAttribute('src'),await shot.getAttribute('href'));
+        await page.keyboard.press('Escape');
+        await page.locator('#viewer').waitFor({state:'hidden'});
+      }
+    }
+    if(slug==='projects/tfg/'){
+      const services=page.locator('.services details');
+      assert.equal(await services.count(),7);
+      for(const service of (await services.all()).reverse()){
+        await service.locator('summary').click();
+        assert.ok(await service.locator('p').isVisible());
+        assert.equal(await page.locator('.services details[open]').count(),1);
+      }
+    }
     const links=await page.locator('a[href]').evaluateAll(nodes=>nodes.map(a=>a.href));
     for(const href of links){
       const url=new URL(href);

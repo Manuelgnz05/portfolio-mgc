@@ -1,0 +1,37 @@
+---
+const {en}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const shots=[
+  ['market','Mercado y filtros','Marketplace and filters'],
+  ['inbox','Buzón de compraventa','Buyer and seller inbox'],
+  ['profile','Perfil del usuario','User profile'],
+  ['admin','Administración en React','React admin panel']
+];
+---
+<section aria-labelledby="screens">
+  <h2 id="screens">{en?'Inside PalCole':'PalCole por dentro'}</h2>
+  <p>{en?'Screenshots of the original interfaces with test data. The admin panel is in development mode.':'Capturas de las interfaces originales con datos de prueba. El panel de administración está en modo de desarrollo.'}</p>
+  <div class="shots">
+    {shots.map(([id,es,english])=>{
+      const src=base+'/palcole/'+id+'.webp';
+      const title=en?english:es;
+      return <a data-zoom href={src} aria-haspopup="dialog">
+        <img src={src} width="1360" height="890" loading="lazy" decoding="async" alt={'PalCole · '+title}/>
+        <span aria-hidden="true">{title} <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8m-4-4v8"/></svg></span>
+      </a>
+    })}
+  </div>
+</section>
+<style>
+  h2 { font-size:clamp(2rem,4vw,3rem);margin:3.4rem 0 1rem }
+  .shots { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;margin-top:1.5rem }
+  a { border:1px solid var(--rule);border-radius:1rem;overflow:hidden;cursor:zoom-in;background:var(--tint) }
+  img { display:block;width:100%;height:auto }
+  span { display:flex;align-items:center;justify-content:space-between;padding:1rem;font-weight:600 }
+  svg { color:var(--olive);flex-shrink:0 }
+  @media(max-width:640px){.shots{grid-template-columns:1fr}}
+  @media(hover:hover) and (prefers-reduced-motion:no-preference){
+    a { transition:transform .2s,border-color .2s }
+    a:hover { transform:translateY(-3px);border-color:var(--olive) }
+  }
+</style>

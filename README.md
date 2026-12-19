@@ -56,6 +56,8 @@ El sitemap está en /portfolio-mgc/sitemap.xml. El robots.txt de este proyecto s
 
 ## Casos de estudio
 
-Cada idioma incluye páginas de PalCole, Portfolio MGC y el TFG en `projects/{palcole,portfolio,tfg}/`. El TFG está en diseño. La página presenta la distribución de datos y la secuencia de una petición.
+Cada idioma incluye páginas de PalCole, Portfolio MGC y el TFG en `projects/{palcole,portfolio,tfg}/`. El TFG está en diseño. La página permite explorar los siete servicios, sus almacenes independientes y la secuencia de una petición.
+
+La ficha de PalCole incluye cuatro capturas estáticas de las aplicaciones originales en `public/palcole/`. Se tomaron con datos de prueba y con el modo de desarrollo del panel de administración. Al renovarlas, conserva los nombres de archivo y comprueba que las imágenes no contengan datos personales.
 
 Ejecuta `npm run dev -- --background` o `npm run build` con conexión a Internet. El paso previo genera fotos adaptadas y portadas sociales con Sharp y descarga los dos CV públicos del perfil. GitHub Actions añade las capturas y las métricas de Lighthouse. Las pruebas bloquean el despliegue ante enlaces internos rotos y avisan de respuestas externas que requieren revisión.

@@ -1,10 +1,14 @@
 ---
 import certificates from '../data/certificaciones.json';
 import Certificacion from './Certificacion.astro';
+const en = /\/en\/?$/.test(Astro.url.pathname);
+for (const {credentialUrl} of certificates as {credentialUrl:string}[]) {
+  if (new URL(credentialUrl).protocol !== 'https:') throw Error('Invalid credential URL');
+}
 ---
 {certificates.length > 0 && (
   <section id="certificaciones" class="wrap block">
-    <h2>Certificaciones</h2>
+    <h2>{en?'Certifications':'Certificaciones'}</h2>
     {certificates.map(certificate => <Certificacion certificate={certificate} />)}
   </section>
 )}

@@ -83,13 +83,14 @@ const canonical = new URL((en?'en/':'')+route,home);
           const tracker = document.createElement('script');
           tracker.src = 'https://gc.zgo.at/count.js';
           tracker.dataset.goatcounter = 'https://'+document.currentScript.dataset.site+'.goatcounter.com/count';
+          tracker.referrerPolicy = 'no-referrer';
           tracker.async = true;
           window.goatcounter = {no_onload:true};
           let lastPath;
           function countPage(){
             if(lastPath!==location.pathname && window.goatcounter?.count){
               lastPath=location.pathname;
-              window.goatcounter.count({path:lastPath});
+              window.goatcounter.count({path:lastPath,referrer:''});
             }
           }
           document.addEventListener('astro:page-load',countPage);
@@ -144,7 +145,7 @@ const canonical = new URL((en?'en/':'')+route,home);
   h2 { font-size: clamp(2.4rem,5vw,4rem); margin-bottom: 2rem }
   h3 { font-size: clamp(1.5rem,3vw,2rem) }
   p { color: var(--muted); max-width: 68ch }
-  .wrap { width: min(1120px, 88%); margin-inline: auto }
+  .wrap { width: min(clamp(1120px,75vw,1240px), 88%); margin-inline: auto }
   .block { padding-block: clamp(3.2rem,7vw,6rem) }
   .label { font: 600 .78rem/1.5 var(--mono); letter-spacing: .11em; text-transform: uppercase; color: var(--olive); margin-bottom: 1rem }
   .button { display: inline-flex; align-items: center; justify-content: center; gap: 1rem; border: 1px solid var(--ink); padding: .8rem 1.3rem; border-radius: 2rem; font-size: .95rem; font-weight: 600 }
